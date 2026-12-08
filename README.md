@@ -27,6 +27,7 @@ js/
   editor.js           redigera och skapa artiklar
   duck.js             påskägget (sök på "anka")
   palette.js          snabbsök: Ctrl+K, ⌘K eller / öppnar sökrutan var man än är
+  votes.js            tumme upp/ner på artiklarna (räknas med servern, annars bara egen röst)
   theme.js            ljust/mörkt läge: switchen i sidhuvudet, valet sparas (vanligt skript i <head>)
   views/
     start.js          startsidan och den gemensamma sökningen
@@ -51,3 +52,25 @@ python3 -m http.server 8000
 ```
 
 Öppna sedan http://localhost:8000 i webbläsaren.
+
+## Köra internt (med tumme upp/ner)
+
+Med den lilla servern i `server/` räknas tummarna upp och ner från alla läsare. Utan servern, till exempel på GitHub Pages, sparas bara den egna rösten i webbläsaren.
+
+Kräver Node.js 22 eller senare. Inga paket behöver installeras.
+
+```bash
+node server/server.js
+```
+
+Öppna sedan http://localhost:8080. Inställningar görs med miljövariabler:
+
+- `PORT`: port, standard 8080.
+- `DATA_DIR`: mapp för rösterna, standard `./data`. Rösterna sparas i `votes.json`.
+
+Att tänka på:
+
+- Kör servern bakom företagets webbserver eller proxy med HTTPS.
+- Varje webbläsare får ett anonymt id i en kaka. Inga namn eller IP-adresser sparas. Samma person kan rösta igen från en annan dator.
+- Säkerhetskopiera `data/votes.json`. Ta bort filen för att nollställa alla röster.
+- Rösterna kopplas till artikelns id. I skissen bestäms id:t av ordningen i `js/data.js`, så om en exempelartikel läggs till mitt i flyttas rösterna. När artiklarna sparas på riktigt får de fasta id:n.

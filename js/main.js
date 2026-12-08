@@ -11,6 +11,7 @@ import {reviewView} from './views/review.js';
 import {suggestView} from './views/suggest.js';
 import './duck.js';
 import './palette.js';
+import {loadVotes} from './votes.js';
 
 export let lastView='';
 export function render(keep){
@@ -26,4 +27,4 @@ export function render(keep){
   if(keep!==true&&prev!==h&&!/^artikel-/.test(h))scrollTo(0,0);
 }
 addEventListener('hashchange',()=>render());
-render();
+loadVotes().then(()=>render());
