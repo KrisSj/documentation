@@ -7,7 +7,12 @@
   var s=saved();if(s=='light'||s=='dark')root.dataset.theme=s;
   function sync(){var b=document.getElementById('theme');if(!b)return;var d=cur()=='dark';
     b.setAttribute('aria-checked',d);b.title=d?'Byt till ljust läge':'Byt till mörkt läge'}
-  window.toggleTheme=function(){var t=cur()=='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem(KEY,t)}catch(e){}sync()};
+  // Byt tema med en kort övertoning: View Transitions där det finns, annars färgövergångar via klassen tfade.
+  window.toggleTheme=function(){var t=cur()=='dark'?'light':'dark';
+    function apply(){root.dataset.theme=t;try{localStorage.setItem(KEY,t)}catch(e){}sync()}
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return apply();
+    if(document.startViewTransition){document.startViewTransition(apply);return}
+    root.classList.add('tfade');apply();setTimeout(function(){root.classList.remove('tfade')},450)};
   mq.addEventListener('change',sync);
   document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('theme');if(b){b.onclick=window.toggleTheme;sync()}});
 })();

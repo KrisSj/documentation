@@ -6,10 +6,19 @@ header.top{border-bottom:1px solid var(--line);background:var(--bg)}
 .tsw .tk{position:relative;display:flex;align-items:center;justify-content:space-between;width:58px;height:30px;padding:0 7px;border-radius:999px;background:var(--soft);border:1px solid var(--line);box-sizing:border-box}
 .tsw svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .tsw .mo{fill:currentColor;stroke:none}
-.tsw .kn{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .2s}
+.tsw .kn{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:light-dark(#fff,#4a505a);border:1px solid light-dark(var(--line),#5c636e);box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .45s cubic-bezier(.34,1.45,.55,1),width .2s ease,background-color .35s}
 .tsw[aria-checked=true] .kn{transform:translateX(28px)}
+.tsw:active .kn{width:29px}.tsw[aria-checked=true]:active .kn{transform:translateX(23px)}
+.tsw .tk{transition:background-color .35s,border-color .35s}
+.tsw svg{transition:opacity .3s,transform .45s cubic-bezier(.34,1.45,.55,1)}
+.tsw[aria-checked=false] .su,.tsw[aria-checked=true] .mo{opacity:.35;transform:scale(.8)}
+/* Temabyte: hela sidan tonar över med View Transitions. Switchen ritas live, så knoppens rörelse syns under övertoningen. */
+#theme{view-transition-name:tsw}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:ease}
+::view-transition-old(tsw){display:none}::view-transition-new(tsw){animation:none}
+html.tfade,html.tfade *{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}
 .tsw:hover .tk{border-color:var(--mut)}
-@media(prefers-reduced-motion:reduce){.tsw .kn{transition:none}}
+@media(prefers-reduced-motion:reduce){.tsw .kn,.tsw svg{transition:none}}
 .logo{display:flex;align-items:flex-end;line-height:1.5;gap:10px;text-decoration:none;font-weight:700;font-size:18px}
 .logo svg{width:32px;height:34px;overflow:visible}
 .bk{transform-box:fill-box;transform-origin:50% 100%}
@@ -26,7 +35,7 @@ header.top{border-bottom:1px solid var(--line);background:var(--bg)}
 .back:hover{filter:brightness(1.06)}
 .below{padding-top:28px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.6vw,32px)}
-.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:270px;padding:24px;border-radius:16px;color:var(--on);text-decoration:none;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 92%,#000));transition:transform .15s;text-shadow:var(--ts);border:1px solid color-mix(in srgb,var(--c) 82%,#000)}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:270px;padding:24px;border-radius:16px;color:var(--on);text-decoration:none;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 92%,#000));transition:transform .15s;text-shadow:var(--ts);border:1px solid light-dark(#14161a,color-mix(in srgb,var(--c) 82%,#000))}
 .tile:hover{transform:translateY(-3px)}
 .tile b{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.02em;line-height:1.05}
 .tile .n{font-size:42px;font-weight:700;line-height:1}
