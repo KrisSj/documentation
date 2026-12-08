@@ -9,6 +9,7 @@ import {article} from './views/article.js';
 import {historyView} from './views/history.js';
 import {reviewView} from './views/review.js';
 import './duck.js';
+import './palette.js';
 
 export let lastView='';
 export function render(keep){

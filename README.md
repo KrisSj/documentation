@@ -16,6 +16,7 @@ css/
   features.css        markering för översyn, liknande artiklar, versionshistorik
   responsive.css      små skärmar och minskad rörelse (laddas efter de andra)
   duck.css            påskägget
+  palette.css         snabbsöket (Ctrl+K)
 js/
   main.js             startpunkt: väljer vy utifrån adressens #-del
   data.js             produkter, taggtyper, länktyper och exempelartiklar
@@ -24,6 +25,7 @@ js/
   ui.js               dialoger, inloggning, sidhuvudets högra del, toast
   editor.js           redigera och skapa artiklar
   duck.js             påskägget (sök på "anka")
+  palette.js          snabbsök: Ctrl+K, ⌘K eller / öppnar sökrutan var man än är
   views/
     start.js          startsidan och den gemensamma sökningen
     product.js        produktsida med sök och taggfilter
