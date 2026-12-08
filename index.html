@@ -231,8 +231,10 @@ figure{margin:18px 0}figure img{max-width:100%;border:1px solid var(--line);bord
 .duck .lg{transform-box:fill-box;transform-origin:50% 0}
 .duck .dk-head{transform-box:fill-box;transform-origin:50% 100%}
 .duck .dk-eyes{transform-box:fill-box;transform-origin:50% 50%}
-.duckpop{position:absolute;width:120px;z-index:8;pointer-events:none;clip-path:inset(-80px -80px 0 -80px)}
+.duckpop{position:absolute;width:96px;z-index:8;pointer-events:none;clip-path:inset(-80px -80px 0 -80px)}
 .duckpop .duck{position:absolute;left:0;top:0;bottom:auto;transform:translateY(200px)}
+.duckpop .duck,.duckpop .duck svg{width:96px;height:104px}
+.duckpop .dk-q{width:32px;height:32px;font-size:20px;top:-20px;right:-10px}
 .duckpop .dk-side{display:none}.duckpop .dk-front{opacity:1}
 .dk-q{position:absolute;top:-22px;right:-4px;width:38px;height:38px;border-radius:50% 50% 50% 8px;background:#fff;color:#14161a;border:2.5px solid #3a2a12;display:grid;place-items:center;font:800 24px/1 "Hanken Grotesk",system-ui,sans-serif;opacity:0;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 </style>
@@ -805,22 +807,22 @@ document.addEventListener('input',e=>{const t=e.target;if(!(t instanceof HTMLInp
 async function duck(t){
   duckOn=true;const r=t.getBoundingClientRect();
   const box=document.createElement('div');box.className='duckpop';box.setAttribute('aria-hidden','true');
-  box.style.left=(r.left+scrollX+Math.max(8,Math.min(r.width-150,r.width*.62)))+'px';const H=150;box.style.height=H+'px';box.style.top=(r.bottom+scrollY-2-H)+'px';
+  box.style.left=(r.left+scrollX+Math.max(8,Math.min(r.width-150,r.width*.62)))+'px';const H=124;box.style.height=H+'px';box.style.top=(r.bottom+scrollY-2-H)+'px';
   box.innerHTML=`<div class="duck">${DUCK}</div>`;document.body.append(box);
   const d=box.firstChild,q=s=>d.querySelector(s),qm=q('.dk-q'),head=q('.dk-head'),eyes=q('.dk-eyes'),F={fill:'forwards'};
-  const up=`translateY(${H-112}px)`,down=`translateY(${H+8}px)`,over=`translateY(${H-122}px)`,dip=`translateY(${H-116}px)`;
+  const up=`translateY(${H-90}px)`,down=`translateY(${H+6}px)`,over=`translateY(${H-97}px)`,dip=`translateY(${H-93}px)`;
   try{
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){
       d.style.transform=up;await d.animate([{opacity:0},{opacity:1}],{duration:300,...F}).finished;
       qm.style.opacity=1;await wait(2000);await d.animate([{opacity:1},{opacity:0}],{duration:300,...F}).finished;
     }else{
-      await d.animate([{transform:down},{transform:over,offset:.7},{transform:up}],{duration:650,easing:'cubic-bezier(.3,.7,.4,1)',...F}).finished;
+      await d.animate([{transform:down},{transform:over,offset:.7},{transform:up}],{duration:1050,easing:'cubic-bezier(.3,.7,.4,1)',...F}).finished;
       qm.animate([{opacity:0,transform:'scale(.3) translateY(10px)'},{opacity:1,transform:'scale(1.15)',offset:.6},{opacity:1,transform:'none'}],{duration:380,delay:100,...F});
       head.animate([{transform:'none'},{transform:'rotate(-14deg)',offset:.18},{transform:'rotate(-14deg)',offset:.55},{transform:'rotate(11deg)',offset:.7},{transform:'rotate(11deg)',offset:.92},{transform:'none'}],{duration:2000,easing:'ease-in-out',...F});
       eyes.animate([{transform:'none'},{transform:'scaleY(.1)'},{transform:'none'}],{duration:200,delay:950});
       await wait(2000);
       qm.animate([{opacity:1},{opacity:0}],{duration:150,...F});
-      await d.animate([{transform:up},{transform:dip,offset:.25},{transform:down}],{duration:520,easing:'ease-in',...F}).finished;
+      await d.animate([{transform:up},{transform:dip,offset:.25},{transform:down}],{duration:900,easing:'ease-in',...F}).finished;
     }
   }finally{box.remove();duckOn=false}
 }
