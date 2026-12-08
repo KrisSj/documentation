@@ -93,6 +93,33 @@ mark{background:color-mix(in srgb,#ffd84d 70%,transparent);color:inherit;border-
 .bar .cnt{font-weight:600}
 .bar select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;background:var(--bg)}
 .clear{border:0;background:none;color:var(--pd);cursor:pointer;font-weight:600;padding:8px 4px}
+.rvb{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;background:light-dark(#fff6d6,#2f2810);border:1px solid light-dark(#efd27c,#6b5a1f);color:light-dark(#5c4300,#f3dc95);border-radius:10px;padding:12px 14px;margin:0 0 22px;max-width:68ch}
+.rvb svg{flex:none;margin-top:2px}
+.rvb div{flex:1;min-width:200px}
+.rvb span{color:light-dark(#6b5413,#e6d08a)}
+.rvb .btn{background:var(--bg);color:var(--ink)}
+.rvtag{background:light-dark(#fff1c2,#3d3313)!important;border-color:light-dark(#efd27c,#6b5a1f)!important;color:light-dark(#5c4300,#f3dc95)}
+.user .btn{white-space:nowrap}
+@media(max-width:520px){.user>span:not(.dot):not(.rvn){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.user{gap:8px}}
+.btn.small{min-height:38px;padding:6px 12px;font-size:14px}
+.rvl{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.rvn{background:light-dark(#fff1c2,#3d3313);border:1px solid light-dark(#efd27c,#6b5a1f);color:light-dark(#5c4300,#f3dc95);border-radius:6px;padding:0 7px;font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+.ck{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;padding:10px 12px;border-radius:10px;background:light-dark(#fff6d6,#2f2810);border:1px solid light-dark(#efd27c,#6b5a1f)}
+.ck input{width:20px;height:20px}
+.sim{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.sim li{border-bottom:1px solid var(--line)}
+.sim a{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 4px;text-decoration:none}
+.sim a:hover .tt{text-decoration:underline}
+.sim .tt{font-size:16px}
+.sim small{color:var(--mut);margin-left:auto;white-space:nowrap;font-size:14px}
+.rvlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rvlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line)}
+.rvlist .t{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rvlist .t a{font-weight:600;font-size:17px;text-decoration:none}.rvlist .t a:hover{text-decoration:underline}
+.rvlist .why{margin:4px 0 0;color:light-dark(#5c4300,#f3dc95)}
+.rvlist .m{color:var(--mut);font-size:14px;margin-top:2px}
+.rvlist .act{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){.rvlist li{grid-template-columns:minmax(0,1fr)}}
 .pf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .pfb{display:inline-flex;align-items:baseline;gap:6px;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
 .pfb small{font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -235,7 +262,7 @@ const A=[];
 const clone=x=>JSON.parse(JSON.stringify(x));
 function snap(a,note){a.versions.push({n:a.versions.length+1,date:a.date,time:a.time,note,title:a.title,tags:[...a.tags],body:a.body,links:clone(a.links),files:a.files.map(f=>({...f}))})}
 function add(p,title,tags,date,body,o={}){
-  const a={id:nid++,p,title,tags,date,time:o.time||'10:00',body,comments:o.c||[],links:o.l||[],files:o.f||[],versions:[]};
+  const a={id:nid++,p,title,tags,date,time:o.time||'10:00',body,comments:o.c||[],links:o.l||[],files:o.f||[],versions:[],review:o.r||null};
   for(const h of o.h||[])a.versions.push({n:a.versions.length+1,date:h.date,time:h.time,note:h.note,title:h.title||title,tags:h.tags||[...tags],body:h.body,links:clone(h.links||[]),files:(h.files||[]).map(f=>({...f}))});
   snap(a,o.note||'Skapad');A.push(a);return a;
 }
@@ -403,6 +430,7 @@ Standardsupport vardagar 08–17.
 ### Att tänka på
 Har fyra filialer med egna skrivargrupper i NetLoan.`,{l:[{type:'case',label:'Ärende 88377',url:'https://example.com/arenden/88377'}]});
 for(const a of A)for(const v of [a,...a.versions])for(const l of v.links)if(l.type=='art'&&typeof l.ref=='string'){const t=A.find(x=>x.title==l.ref);l.ref=t?t.id:null}
+for(const [t,r] of [['Vilka webbläsare stöds?',{date:'2026-11-12',time:'10:14',note:'Safari-versionerna behöver kontrolleras mot senaste release.'}],['Ändra öppettider som visas på webbplatsen',{date:'2026-12-03',time:'14:20',note:'Menyvalen har bytt namn i senaste versionen.'}],['Lägga till en ny dator i en grupp',{date:'2026-12-07',time:'09:05',note:'Installationen kräver numera en licensnyckel, det saknas i stegen.'}]]){const a=A.find(x=>x.title==t);if(a)a.review=r}
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -438,6 +466,7 @@ function render(keep){
   if(P[h]){if(keep!==true)st={q:'',tags:[],sort:'date'};product(h,prev!==h)}
   else if((m=h.match(/^artikel-(\d+)$/))&&byId(m[1]))article(byId(m[1]),keep===true);
   else if((m=h.match(/^historik-(\d+)$/))&&byId(m[1])){if(user)historyView(byId(m[1]));else{history.replaceState(null,'','#artikel-'+m[1]);article(byId(m[1]),keep===true)}}
+  else if(h=='oversyn'){if(user)reviewView(prev!==h);else{history.replaceState(null,'','#start');lastView='start';start(null)}}
   else start(P[prev]?prev:null);
   authUI();
   if(keep!==true&&prev!==h&&!/^artikel-/.test(h))scrollTo(0,0);
@@ -474,7 +503,7 @@ function start(from){
 function resRow(a,q,showP){
   const extra=[a.files.length?`${a.files.length} bilag${a.files.length==1?'a':'or'}`:'',a.links.length?`${a.links.length} länk${a.links.length==1?'':'ar'}`:''].filter(Boolean).join(' · ');
   return `<li><a class="row" href="#artikel-${a.id}"><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${showP?`<span class="pb" style="--c:${P[a.p].c};--on:${P[a.p].on}">${P[a.p].name}</span>`:''}<span class="tt">${hl(a.title,q)}</span></span>
-  <span class="when">${rel(a.date)}</span><span class="ex">${hl(snip(a,q),q)}</span><span class="chips">${a.tags.map(chip).join('')}${extra?`<span class="chip" style="background:none;border-color:transparent;color:var(--mut)">${extra}</span>`:''}</span></a></li>`;
+  <span class="when">${rel(a.date)}</span><span class="ex">${hl(snip(a,q),q)}</span><span class="chips">${a.review?'<span class="chip rvtag">Ses över</span>':''}${a.tags.map(chip).join('')}${extra?`<span class="chip" style="background:none;border-color:transparent;color:var(--mut)">${extra}</span>`:''}</span></a></li>`;
 }
 
 function product(k,roll){
@@ -542,9 +571,11 @@ function article(a,keep){
     <div class="chips">${a.tags.map(t=>`<a href="#${a.p}" data-t="${esc(t)}" class="tl" style="text-decoration:none">${chip(t)}</a>`).join('')}</div>
     <h1>${esc(a.title)}</h1>
     <div class="am">Senast uppdaterad ${fmt(a.date)}</div>
+    ${a.review?`<div class="rvb" role="note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/></svg><div><b>Behöver ses över</b> · markerad ${rvWhen(a.review)}${a.review.note?`<br><span>${esc(a.review.note)}</span>`:''}</div>${user?'<button class="btn small" id="rvok">Markera som översedd</button>':''}</div>`:''}
     <div class="body">${md(a.body,a.files)}</div>
     ${a.links.length?`<section class="sub"><h2>Relaterat</h2><ul class="links">${a.links.map(linkHtml).join('')}</ul></section>`:''}
     ${a.files.length?`<section class="sub"><h2>Bilagor (${a.files.length})</h2>${filesHtml(a.files)}</section>`:''}
+    ${simHtml(a)}
     <section class="cm"><h2>Kommentarer (${a.comments.length})</h2>
       ${a.comments.map(c=>`<div class="c"><div class="av" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></div><div><div class="who">Kommentar<span>${rel(c.date)}</span></div><p>${esc(c.t)}</p></div></div>`).join('')||'<p style="color:var(--mut)">Inga kommentarer än.</p>'}
       <div class="f" style="margin-top:12px"><label for="ct">Lägg till information</label><textarea id="ct" rows="3" placeholder="Något som saknas eller har ändrats?"></textarea></div>
@@ -552,11 +583,14 @@ function article(a,keep){
     </section></article>
     <aside class="box"><button class="btn pri" id="ed">Redigera artikel</button><a class="btn" href="#${a.p}" style="text-align:center;text-decoration:none">Tillbaka till ${p.name}</a>
     <div style="color:var(--mut);font-size:14px">${a.comments.length} kommentar${a.comments.length==1?'':'er'} · ${a.files.length} bilag${a.files.length==1?'a':'or'} · ${a.links.length} länk${a.links.length==1?'':'ar'}</div>
+    <button class="btn" id="rvm">${a.review?'Ändra markering':'Markera för översyn'}</button>
     ${user?`<div class="ver"><b>Version ${v.n}</b> · ändrad ${rel(v.date)} ${esc(v.time)}</div><a class="btn" href="#historik-${a.id}" style="text-align:center;text-decoration:none">Versionshistorik</a>`:''}
     </aside></div>`;
   document.querySelectorAll('.tl').forEach(l=>l.onclick=e=>{e.preventDefault();st={q:'',tags:[l.dataset.t],sort:'date'};history.pushState(null,'','#'+a.p);render(true)});
   document.querySelectorAll('.th').forEach(b=>b.onclick=()=>{const f=a.files.find(x=>x.id==b.dataset.f);if(!f)return;dlg.className='dlg wide';dlg.innerHTML=`<h2 style="overflow-wrap:anywhere">${esc(f.name)}</h2><img class="big" src="${esc(f.url)}" alt="${esc(f.name)}"><div class="acts"><button class="btn" id="bx">Stäng</button></div>`;showD();$('#bx').onclick=closeD});
   $('#ed').onclick=()=>needLogin(()=>editor(a,a.p));
+  $('#rvm').onclick=()=>needLogin(()=>markReview(a));
+  if($('#rvok'))$('#rvok').onclick=()=>{a.review=null;article(a,true);authUI();toast('Markeringen är borttagen')};
   $('#cb').onclick=()=>{const t=$('#ct').value.trim();if(!t){$('#ct').focus();return}needLogin(()=>{a.comments.push({date:today(),t});article(a,true);toast('Kommentaren är tillagd')})};
   if(!keep)scrollTo(0,0);
 }
@@ -625,8 +659,40 @@ function login(after){
   $('#lx').onclick=closeD;
   $('#lf').onsubmit=e=>{e.preventDefault();user='team';closeD();render(true);toast('Inloggad');after&&after()};
 }
+function rvWhen(r){const d=rel(r.date);return /^(idag|igår)$/.test(d)?d+' '+esc(r.time):d}
+function simHtml(a){
+  const lk=new Set(a.links.filter(l=>l.type=='art').map(l=>l.ref));
+  const sc=A.filter(x=>x.id!=a.id).map(x=>{let n=0;for(const t of x.tags)if(a.tags.includes(t))n+=TYPER.includes(t)?1:2;if(x.p==a.p)n+=1;if(lk.has(x.id))n+=3;return [n,x]}).filter(([n])=>n>=2).sort((u,w)=>w[0]-u[0]||byDate(u[1],w[1])).slice(0,4);
+  if(!sc.length)return '';
+  return `<section class="sub"><h2>Liknande artiklar</h2><ul class="sim">${sc.map(([,x])=>`<li><a href="#artikel-${x.id}"><span class="pb" style="--c:${P[x.p].c};--on:${P[x.p].on}">${P[x.p].name}</span><span class="tt">${esc(x.title)}</span>${x.review?'<span class="chip rvtag">Ses över</span>':''}<small>${rel(x.date)}</small></a></li>`).join('')}</ul></section>`;
+}
+function markReview(a){
+  dlg.className='dlg';
+  dlg.innerHTML=`<h2>${a.review?'Ändra markering':'Markera för översyn'}</h2><p style="margin:0;color:var(--mut)">Artikeln visas på sidan "Att se över" och får en gul markering tills någon har uppdaterat den.</p>
+  <div class="f"><label for="rn">Vad behöver ses över? <span style="font-weight:400;color:var(--mut)">(valfritt)</span></label><textarea id="rn" rows="3" placeholder="t.ex. Menyvalen har bytt namn i senaste versionen">${a.review?esc(a.review.note||''):''}</textarea></div>
+  <div class="acts">${a.review?'<button class="btn" id="rvx" style="margin-right:auto">Ta bort markering</button>':''}<button class="btn" id="rva">Avbryt</button><button class="btn pri" id="rvs">${a.review?'Spara':'Markera'}</button></div>`;
+  showD();$('#rn').focus();
+  $('#rva').onclick=closeD;
+  if($('#rvx'))$('#rvx').onclick=()=>{a.review=null;closeD();article(a,true);authUI();toast('Markeringen är borttagen')};
+  $('#rvs').onclick=()=>{a.review={date:today(),time:now(),note:$('#rn').value.trim()};closeD();article(a,true);authUI();toast('Artikeln är markerad för översyn')};
+}
+let rp='';
+function reviewView(fresh){
+  setP(null);if(fresh)rp='';
+  const all=A.filter(a=>a.review).sort((x,y)=>(x.review.date+x.review.time).localeCompare(y.review.date+y.review.time));
+  const cnt=k=>all.filter(a=>a.p==k).length;
+  if(rp&&!cnt(rp))rp='';
+  const shown=rp?all.filter(a=>a.p==rp):all;
+  $('#app').innerHTML=`<div class="band plain"><div class="wrap"><h1>Att se över</h1><p>Artiklar som någon har markerat som inaktuella. Äldst markerade först.</p></div></div>
+  <div class="wrap below" style="padding-bottom:56px"><div class="bar"><span class="cnt">${shown.length} artikl${shown.length==1?'':'ar'}${rp?` i ${P[rp].name}`:''}</span></div>
+  <div class="pf" role="group" aria-label="Filtrera på del"><button class="pfb all${rp?'':' on'}" data-k="" aria-pressed="${!rp}">Alla <small>${all.length}</small></button>${Object.keys(P).map(k=>`<button class="pfb${rp==k?' on':''}" data-k="${k}" aria-pressed="${rp==k}" style="--c:${P[k].c};--on:${P[k].on}"${cnt(k)?'':' disabled'}>${P[k].name} <small>${cnt(k)}</small></button>`).join('')}</div>
+  ${shown.length?`<ul class="rvlist">${shown.map(a=>`<li><div><div class="t"><span class="pb" style="--c:${P[a.p].c};--on:${P[a.p].on}">${P[a.p].name}</span><a href="#artikel-${a.id}">${esc(a.title)}</a></div>${a.review.note?`<p class="why">${esc(a.review.note)}</p>`:''}<div class="m">Markerad ${rvWhen(a.review)} · senast uppdaterad ${fmt(a.date)}</div></div>
+  <div class="act"><a class="btn small" href="#artikel-${a.id}" style="text-decoration:none;display:inline-flex;align-items:center">Öppna</a><button class="btn small rvdone" data-id="${a.id}">Markera som översedd</button></div></li>`).join('')}</ul>`:'<p class="empty">Inget att se över just nu.</p>'}</div>`;
+  document.querySelectorAll('.pfb').forEach(b=>b.onclick=()=>{rp=rp==b.dataset.k?'':b.dataset.k;reviewView()});
+  document.querySelectorAll('.rvdone').forEach(b=>b.onclick=()=>{const a=byId(b.dataset.id);if(a)a.review=null;reviewView();authUI();toast('Markeringen är borttagen')});
+}
 function authUI(){
-  $('#auth').innerHTML=user?`<div class="user"><span class="dot" style="background:#1fae6b"></span><span>Inloggad</span><button class="btn" id="lo">Logga ut</button></div>`:`<button class="btn" id="li">Logga in</button>`;
+  $('#auth').innerHTML=user?`<div class="user"><a class="btn rvl" href="#oversyn">Att se över <span class="rvn">${A.filter(a=>a.review).length}</span></a><span class="dot" style="background:#1fae6b"></span><span>Inloggad</span><button class="btn" id="lo">Logga ut</button></div>`:`<button class="btn" id="li">Logga in</button>`;
   if(user)$('#lo').onclick=()=>{user=null;closeD();render(true);toast('Utloggad')};else $('#li').onclick=()=>login();
 }
 
@@ -643,6 +709,7 @@ function editor(a,k){
   <small>### ger en underrubrik, 1. en numrerad lista, - en punktlista. Klistra in en bild direkt i texten med Ctrl+V.</small></div>
   <div class="f"><label>Bilder och bilagor</label><label class="drop" id="dz"><input type="file" id="fi" multiple hidden>Dra filer hit eller <u>välj filer</u><br><small>Högst 5 MB per fil i skissen</small></label><div id="fl"></div></div>
   <div class="f"><label>Relaterade länkar</label><div id="ll" style="display:grid;gap:8px"></div><div><button type="button" class="btn small" id="la">+ Lägg till länk</button></div></div>
+  ${a&&a.review?`<label class="ck"><input type="checkbox" id="rc" checked> Artikeln är översedd, ta bort markeringen "Behöver ses över"</label>`:''}
   <div class="f"><label for="en">Vad ändrades? <span style="font-weight:400;color:var(--mut)">(valfritt, syns i versionshistoriken)</span></label><input id="en" placeholder="t.ex. Lade till steg för låst konto"></div>
   <div class="acts"><button class="btn" id="ex">Avbryt</button><button class="btn pri" id="es">Spara</button></div>`;
   showD();$('#et').focus();
@@ -688,8 +755,9 @@ function editor(a,k){
     const links=ls.filter(l=>l.type=='art'?l.ref:(l.label||l.url));
     const tg=[...new Set($('#eg').value.split(',').map(x=>x.trim()).filter(Boolean))];
     const note=$('#en').value.trim();
+    const clearRv=a&&a.review&&$('#rc')&&$('#rc').checked;
     const body=$('#eb').value.replace(/\s+$/,'');
-    if(a){Object.assign(a,{title:t,tags:tg,body,links,files:fs,date:today(),time:now()});snap(a,note||'Ändrad')}
+    if(a){Object.assign(a,{title:t,tags:tg,body,links,files:fs,date:today(),time:now()});snap(a,note||'Ändrad');if(clearRv)a.review=null}
     else{a=add(k,t,tg,today(),body,{time:now(),l:links,f:fs,note:note||'Skapad'})}
     closeD();toast(`Sparad som version ${a.versions.length}`);
     if(location.hash=='#artikel-'+a.id)render(true);else location.hash='artikel-'+a.id;
