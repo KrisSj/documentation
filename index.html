@@ -262,7 +262,7 @@ function start(){
   setP(null);$('#crumb').innerHTML='';
   const tiles=Object.entries(P).map(([k,p])=>{const l=A.filter(a=>a.p==k).sort(byDate);return `<a class="tile" href="#${k}" style="--c:${p.c};--on:${p.on};--ts:${p.on=='#fff'?'0 1px 2px rgba(0,0,0,.18)':'none'}">
     <b>${p.name}</b><div><div class="n">${l.length}<span>artiklar</span></div><div class="meta">Senast uppdaterad<br><span class="nw">${rel(l[0].date)}</span></div><div class="go">Öppna ${p.name} →</div></div></a>`}).join('');
-  $('#app').innerHTML=`<div class="band plain"><div class="wrap"><h1>Supportdokumentation</h1><p>Sök i alla produkter, eller välj en produkt nedan.</p>
+  $('#app').innerHTML=`<div class="band"><div class="wrap"><h1>Supportdokumentation</h1><p>Sök i alla produkter, eller välj en produkt nedan.</p>
     <div class="search">${icon}<input id="gs" type="search" placeholder="Sök i WeLib, Arena och NetLoan" aria-label="Sök i alla produkter" value="${esc(gq)}"></div><p class="hint" id="gh" aria-live="polite"></p></div></div>
     <div class="wrap"><div id="gres" class="below"></div></div>`;
   const draw=()=>{
