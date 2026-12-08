@@ -802,7 +802,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!(t instanceof HTMLInp
 async function duck(){
   duckOn=true;const d=document.createElement('div');d.className='duck';d.setAttribute('aria-hidden','true');d.innerHTML=DUCK;document.body.append(d);
   const q=s=>d.querySelector(s),side=q('.dk-side'),front=q('.dk-front'),qm=q('.dk-q'),bob=q('.dk-b'),head=q('.dk-head'),eyes=q('.dk-eyes');
-  const W=innerWidth,mid=Math.max(10,Math.round(W*.4-60)),F={fill:'forwards'};
+  const W=innerWidth,mid=Math.max(10,Math.round(W*.2-60)),F={fill:'forwards'};
   const stare=async()=>{
     qm.animate([{opacity:0,transform:'scale(.3) translateY(10px)'},{opacity:1,transform:'scale(1.15)',offset:.6},{opacity:1,transform:'none'}],{duration:380,delay:150,...F});
     head.animate([{transform:'none'},{transform:'rotate(-14deg)',offset:.18},{transform:'rotate(-14deg)',offset:.55},{transform:'rotate(11deg)',offset:.7},{transform:'rotate(11deg)'}],{duration:1750,easing:'ease-in-out',...F});
@@ -827,8 +827,8 @@ async function duck(){
       await wait(250);await stare();
       front.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scaleX(.5)'}],{duration:200,...F});
       side.animate([{opacity:0},{opacity:1}],{duration:200,...F});
-      w=walk();legs.forEach(a=>a.play());
-      await d.animate([{transform:`translateX(${mid}px)`},{transform:`translateX(${W+20}px)`}],{duration:(W+20-mid)/sp,...F}).finished;
+      side.style.transform='scaleX(-1)';w=walk();legs.forEach(a=>a.play());
+      await d.animate([{transform:`translateX(${mid}px)`},{transform:'translateX(-140px)'}],{duration:(mid+140)/sp,...F}).finished;
     }
   }finally{d.remove();duckOn=false}
 }
