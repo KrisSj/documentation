@@ -62,5 +62,5 @@
 .vbtn .vn{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:600;min-width:1ch}
 .vbtn[aria-pressed=true]{background:var(--p);color:var(--on);border:1.5px solid light-dark(#14161a,color-mix(in srgb,var(--p) 82%,#000))}
 .vbtn[aria-pressed=true] .vn{color:inherit;opacity:.85}
-.vnote{color:var(--mut)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.tup{display:inline-flex;align-items:center;gap:4px}

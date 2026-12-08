@@ -343,6 +343,9 @@ for(const [t,cr,crt,note] of [
   v.note=note;a.versions.forEach((x,i)=>x.n=i+1);
 }
 
+// Exempelröster för skissen (tumme upp 3–22, tumme ner 0–4). Används bara när den interna servern saknas.
+for(const a of A)a.seed=a.id%6==0?{upp:0,ner:0}:{upp:3+(a.id*7)%20,ner:(a.id*3)%5};
+
 // Förslag på artiklar som saknas, från besökare som inte är inloggade. Sparas bara i minnet, som allt annat i skissen.
 export const F=[];
 let nfid=1;

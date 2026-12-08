@@ -18,7 +18,7 @@
 .pfb{display:inline-flex;align-items:baseline;gap:6px;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
 .pfb small{font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
 .pfb:not(.all)::before{content:'';align-self:center;width:10px;height:10px;border-radius:50%;background:var(--c);border:1px solid color-mix(in srgb,var(--c) 75%,#000)}
-.pfb:hover:not(:disabled){background:var(--soft)}
+.pfb:hover:not(:disabled):not(.on){background:var(--soft)}
 .pfb.on{background:var(--c,var(--ink));color:var(--on,var(--bg));border-color:color-mix(in srgb,var(--c,var(--ink)) 80%,#000)}
 .pfb.all.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pfb.on small{color:inherit;opacity:.8}

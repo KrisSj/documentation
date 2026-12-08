@@ -1,5 +1,6 @@
 // Hjälpfunktioner: DOM, text, datum, sök och gemensamma bitar som produktfärg och listrader.
 import {A, P, TYPER} from './data.js';
+import {tally} from './votes.js';
 
 export const $=s=>document.querySelector(s);
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,7 +28,8 @@ export const byId=id=>A.find(x=>x.id==id);
 export const setP=p=>{const r=document.documentElement.style;r.setProperty('--p',p?P[p].c:'var(--blue)');r.setProperty('--pd',p?P[p].cd:'var(--blue-d)');r.setProperty('--on',p?P[p].on:'#fff');r.setProperty('--ts',p&&P[p].on=='#fff'?'0 1px 2px rgba(0,0,0,.18)':'none')};
 export const back=k=>`<a class="back" href="#${k}">← ${P[k].name}</a>`;
 export function resRow(a,q,showP){
-  const extra=[a.files.length?`${a.files.length} bilag${a.files.length==1?'a':'or'}`:'',a.links.length?`${a.links.length} länk${a.links.length==1?'':'ar'}`:''].filter(Boolean).join(' · ');
+  const up=tally(a).upp;
+  const extra=[up?`<span class="tup" aria-label="${up} tumme upp"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4V10z"/><path d="M7 10l4-7c1.4 0 2.5 1.2 2.2 2.6L12.6 9H19a2 2 0 0 1 2 2.3l-1.4 7.5A2.6 2.6 0 0 1 17 21H7"/></svg>${up}</span>`:'',a.files.length?`${a.files.length} bilag${a.files.length==1?'a':'or'}`:'',a.links.length?`${a.links.length} länk${a.links.length==1?'':'ar'}`:''].filter(Boolean).join(' · ');
   return `<li><a class="row" href="#artikel-${a.id}"><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${showP?`<span class="pb" style="--c:${P[a.p].c};--on:${P[a.p].on}">${P[a.p].name}</span>`:''}<span class="tt">${hl(a.title,q)}</span></span>
   <span class="when">${rel(a.date)}</span><span class="ex">${hl(snip(a,q),q)}</span><span class="chips">${a.review?'<span class="chip rvtag">Ses över</span>':''}${a.tags.map(chip).join('')}${extra?`<span class="chip" style="background:none;border-color:transparent;color:var(--mut)">${extra}</span>`:''}</span></a></li>`;
 }
