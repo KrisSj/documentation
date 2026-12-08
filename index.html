@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokumentation - skiss</title>
+<meta name="claude:search" content="Klickbar skiss av en intern dokumentation för tre produkter: WeLib, Arena och NetLoan. Startsidan har tre färgade produktrutor med antal artiklar och senaste uppdatering samt en gemensam sökning. Varje produkt har en egen sida med sökning och taggfilter, och artiklar kan redigeras och kommenteras. Liknar en kunskapsbas eller wiki.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: calm internal tool, clean and quiet
+   IDEA a library shelf: three coloured books, each opening into its own card catalogue
+   PICTURE the three full-colour product tiles; inside a product, the search + tag filter + list itself
+   COLOUR white ground, near-black ink; blue #2D95D7 as shared accent; WeLib brown, Arena pale mint (dark text), NetLoan burgundy as product fields, darker shades for small UI
+   TYPE Hanken Grotesk throughout, weights for contrast
+   LAYOUT start: header, search, three tiles in a row (stacked on phone), recent list; product: colour band with search, tags left of list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111316);--ink:light-dark(#14161a,#eceef1);--mut:light-dark(#5d636d,#a2a8b2);--line:light-dark(#e4e6ea,#2a2e35);--soft:light-dark(#f4f5f7,#1a1d22);--welib:#82563A;--welib-d:#6e4730;--arena:#E7F8E5;--arena-d:#1f7bb8;--netloan:#952834;--netloan-d:#7f1f2b;--blue:#2D95D7;--blue-d:#1f7bb8;--p:var(--blue);--pd:var(--blue-d);--on:#fff;--ts:0 1px 2px rgba(0,0,0,.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(20px,7vw)}
+header.top{border-bottom:1px solid var(--line);background:var(--bg)}
+.hbar{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px}
+.logo svg{width:32px;height:34px}
+.crumb{display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:500}
+.crumb a{text-decoration:none}.crumb a:hover{color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--pd);flex:none;display:inline-block}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--pd);border-color:var(--pd);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--p) 55%,transparent);outline-offset:2px}
+.user{display:flex;align-items:center;gap:10px;font-weight:600}
+.av{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--mut);border:1px solid var(--line);display:grid;place-items:center;font-size:14px}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:22px;letter-spacing:-.01em;margin:0 0 12px}
+.search{position:relative}
+.search input{width:100%;font-size:18px;padding:16px 18px 16px 52px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.search input:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 18%,transparent)}
+.search svg{position:absolute;left:18px;top:50%;translate:0 -50%;width:20px;height:20px;color:var(--mut)}
+.hero{padding:clamp(36px,6vw,72px) 0 18px;display:grid;gap:24px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,32px);margin-top:12px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:270px;padding:26px;border-radius:16px;color:var(--on);text-decoration:none;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 92%,#000));transition:transform .15s;text-shadow:var(--ts);border:1px solid color-mix(in srgb,var(--c) 82%,#000)}
+.tile:hover{transform:translateY(-3px)}
+.tile b{font-size:clamp(30px,3.4vw,40px);letter-spacing:-.02em;line-height:1.05}
+.tile .n{font-size:46px;font-weight:700;line-height:1}
+.tile .n span{font-size:18px;font-weight:600;margin-left:4px}
+.tile .meta{opacity:.92;font-size:15px;margin-top:8px;line-height:1.4}
+.nw{white-space:nowrap}
+.tile .go{font-weight:600;font-size:15px;border-top:1px solid color-mix(in srgb,var(--on) 35%,transparent);padding-top:12px;margin-top:16px}
+.sec{padding:36px 0 56px}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list li{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;padding:16px 4px;text-decoration:none}
+.row:hover .tt{text-decoration:underline}
+.tt{font-weight:600;font-size:17px}
+.ex{color:var(--mut);font-size:15px;grid-column:1/-1}
+.when{color:var(--mut);font-size:14px;white-space:nowrap;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.chip.typ{background:color-mix(in srgb,var(--pd) 12%,var(--bg));border-color:color-mix(in srgb,var(--pd) 30%,var(--bg))}
+.pb{font-size:13px;font-weight:700;color:var(--on);background:var(--c);border:1px solid color-mix(in srgb,var(--c) 80%,#000);padding:2px 9px;border-radius:6px;white-space:nowrap}
+mark{background:color-mix(in srgb,#ffd84d 70%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.band{background:linear-gradient(180deg,var(--p),color-mix(in srgb,var(--p) 90%,#000));color:var(--on);padding:38px 0 18px;text-shadow:var(--ts);border-bottom:1px solid color-mix(in srgb,var(--p) 82%,#000)}
+.band h1{color:var(--on);margin-bottom:6px}
+.band p{margin:0 0 20px;opacity:.9}
+.band .search input{border-color:color-mix(in srgb,var(--p) 75%,#000);color:#14161a;background:#fff}
+.band .search svg{color:#5d636d}
+.prod{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px;padding-top:28px;padding-bottom:60px}
+.side h3{font-size:14px;color:var(--mut);margin:0 0 8px;font-weight:600}
+.side .grp{margin-bottom:24px;display:flex;flex-direction:column;gap:4px}
+.tag{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left;min-height:40px}
+.tag:hover{background:var(--soft)}
+.tag.on{background:var(--pd);color:#fff}
+.tag small{opacity:.7;font-variant-numeric:tabular-nums}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.bar .cnt{font-weight:600}
+.bar select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;background:var(--bg)}
+.clear{border:0;background:none;color:var(--pd);cursor:pointer;font-weight:600;padding:8px 4px}
+.hint{color:var(--mut);font-size:14px;line-height:22px;min-height:22px;margin:8px 0 0 4px}
+.band .hint{color:var(--on);opacity:.85}
+.empty{padding:40px 10px;text-align:center;color:var(--mut)}
+.art{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:48px;padding-top:32px;padding-bottom:64px}
+.art h1{margin:10px 0 14px}
+.am{color:var(--mut);font-size:15px;margin:14px 0 24px}
+.body{max-width:68ch}
+.body h3{font-size:19px;margin:26px 0 8px}
+.body ol,.body ul{padding-left:22px}.body li{margin:4px 0}
+.body code{background:var(--soft);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.box{border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:10px;align-self:start;position:sticky;top:16px}
+.box .btn{width:100%}
+.cm{border-top:1px solid var(--line);margin-top:40px;padding-top:28px;max-width:68ch}
+.c{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;margin-bottom:18px}
+.c .who{font-weight:600}.c .who span{color:var(--mut);font-weight:400;font-size:14px;margin-left:8px}
+.c p{margin:2px 0 0}
+textarea,.f input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);font-size:16px}
+textarea:focus,.f input:focus{border-color:var(--p);outline:none}
+.ov{position:fixed;inset:0;background:rgba(10,12,16,.5);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow:auto;z-index:9}
+.ov.open{display:flex}
+.dlg{background:var(--bg);border-radius:16px;padding:26px;width:min(640px,100%);display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dlg h2{margin:0}
+.f{display:grid;gap:6px}.f label{font-weight:600;font-size:15px}.f small{color:var(--mut)}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mut);text-align:center;padding:20px 0 28px;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:20px;left:50%;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+@media(max-width:860px){.prod,.art{grid-template-columns:minmax(0,1fr);gap:20px}.side{display:flex;flex-wrap:wrap;gap:6px 14px}.side .grp{flex-direction:row;flex-wrap:wrap;margin:0}.side h3{width:100%;margin:6px 0 0}.tag{border:1px solid var(--line);min-height:38px}.box{position:static}}
+@media(max-width:700px){.tiles{grid-template-columns:minmax(0,1fr)}.tile{min-height:150px;padding:20px}.tile .n{font-size:34px}.row{grid-template-columns:minmax(0,1fr)}.when{text-align:left}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap hbar">
+  <a class="logo" href="#start" aria-label="Dokumentation, till startsidan"><svg aria-hidden="true" viewBox="0 0 32 34"><rect x="2" y="10" width="8" height="22" rx="1.6" fill="#82563A"/><path d="M3.5 14.5h5M3.5 27.5h5" stroke="#E7F8E5" stroke-width="1.4"/><rect x="11.9" y="6.4" width="7.7" height="25.2" rx="1.4" fill="#E7F8E5" stroke="#8fbf8b" stroke-width=".8"/><path d="M13 11h5.5M13 27.5h5.5" stroke="#2D95D7" stroke-width="1.4"/><rect x="21.5" y="13" width="8" height="19" rx="1.6" fill="#952834"/><path d="M23 17h5M23 27.5h5" stroke="#E7F8E5" stroke-width="1.4"/><rect x="0.5" y="32" width="31" height="1.6" rx=".8" fill="#2D95D7" opacity=".55"/></svg>Dokumentation</a>
+  <div class="crumb" id="crumb"></div>
+  <div class="sp"></div>
+  <div id="auth"></div>
+</div></header>
+<main id="app"></main>
+<p class="note wrap">Skiss med exempelinnehåll. Ändringar och kommentarer sparas inte när sidan laddas om.</p>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const P={
+  welib:{name:'WeLib',c:'var(--welib)',cd:'var(--welib-d)',on:'#fff',d:'Kunskapsbas för supporten av WeLib.'},
+  arena:{name:'Arena',c:'var(--arena)',cd:'var(--arena-d)',on:'#1d3a24',d:'Kunskapsbas för supporten av Arena.'},
+  netloan:{name:'NetLoan',c:'var(--netloan)',cd:'var(--netloan-d)',on:'#fff',d:'Kunskapsbas för supporten av NetLoan.'}
+};
+const TYPER=['Felsökning','Rutin','FAQ','Känt fel','Kontakt'];
+let nid=1;
+const A=[];
+const add=(p,title,tags,date,by,body,comments=[])=>A.push({id:nid++,p,title,tags,date,by,body,comments});
+add('welib','Användare kan inte logga in efter lösenordsbyte',['Felsökning','Inloggning'],'2026-12-07','Anna L.',
+`Användaren byter lösenord men får därefter meddelandet "Felaktiga uppgifter".
+### Orsak
+Webbläsaren har kvar en gammal inloggningssession i cache.
+### Lösning
+1. Be användaren logga ut helt och stänga alla flikar.
+2. Rensa cookies för sajten, eller testa i ett privat fönster.
+3. Fungerar det inte: kontrollera att kontot inte är låst i administrationen.`,
+[{by:'Johan S.',date:'2026-12-08',t:'Gäller även appen. Där räcker det att logga ut och in igen.'}]);
+add('welib','Skapa nytt administratörskonto',['Rutin','Behörighet'],'2026-11-28','Sara M.',
+`Gäller när en kund beställer ett nytt administratörskonto.
+### Steg
+1. Kontrollera att beställaren står som kontaktperson för kunden.
+2. Gå till Administration och välj Användare, sedan Ny användare.
+3. Välj rollen Administratör och spara.
+4. Notera kontot i ärendet och stäng ärendet.`);
+add('welib','Import av fil avbryts utan felmeddelande',['Känt fel','Import'],'2026-11-19','Anna L.',
+`Import av stora filer avbryts tyst efter ett par minuter.
+### Workaround
+- Dela upp filen i delar om högst 5 000 rader.
+- Importera delarna en i taget.
+### Status
+Felrapporterat till utveckling. Rättning planerad till nästa version.`);
+add('welib','Vilka webbläsare stöds?',['FAQ'],'2026-10-02','Johan S.',
+`De två senaste versionerna av Chrome, Edge, Firefox och Safari stöds. Internet Explorer stöds inte.`);
+add('welib','Kontaktvägar till utveckling och drift',['Kontakt'],'2026-09-14','Sara M.',
+`### Utveckling
+Ärenden skickas via ärendekön för WeLib, med prioritet enligt eskaleringsrutinen.
+### Drift, akuta fel
+Ring jouren. Numret finns i teamets kontaktlista.`);
+add('arena','Låntagare ser inte sina lån på Mina sidor',['Felsökning','Mina sidor','Inloggning'],'2026-12-06','Johan S.',
+`Låntagaren är inloggad men listan över lån är tom.
+### Kontrollera
+1. Att låntagaren loggat in med rätt kort eller personnummer.
+2. Att lånen syns i biblioteksystemet för samma låntagare.
+3. Att kopplingen mot biblioteksystemet svarar (se statussidan).
+### Lösning
+Om kopplingen ligger nere: eskalera till drift. Annars be låntagaren logga ut och in igen.`,
+[{by:'Anna L.',date:'2026-12-06',t:'Vi hade samma sak i förra veckan för flera kunder samtidigt. Kolla statussidan först!'}]);
+add('arena','Ändra öppettider som visas på webbplatsen',['Rutin','Innehåll'],'2026-12-01','Sara M.',
+`1. Logga in som redaktör.
+2. Gå till sidan för biblioteket och välj Redigera.
+3. Uppdatera öppettiderna och publicera.
+Ändringen syns direkt, men kan ta upp till 15 minuter att slå igenom i cache.`);
+add('arena','Sökresultat saknar omslagsbilder',['Känt fel','Sök'],'2026-11-22','Johan S.',
+`Vissa titlar visar en grå platshållare i stället för omslag.
+### Workaround
+Ingen åtgärd behövs hos kunden. Bilderna hämtas igen vid nästa natts körning.`);
+add('arena','Hur reserverar man en titel som är utlånad?',['FAQ','Reservationer'],'2026-11-03','Anna L.',
+`Låntagaren söker fram titeln, väljer Reservera och anger vilket bibliotek boken ska hämtas på. Ett meddelande skickas när boken finns att hämta.`);
+add('arena','Reservation kan inte göras: "Ej tillåtet"',['Felsökning','Reservationer'],'2026-10-18','Sara M.',
+`### Vanliga orsaker
+- Låntagaren har för höga avgifter.
+- Kortet har gått ut.
+- Max antal reservationer är nått.
+### Lösning
+Kontrollera låntagarens status i biblioteksystemet och hänvisa till biblioteket vid avgifter.`);
+add('netloan','Datorn låses inte upp efter bokning',['Felsökning','Bokning'],'2026-12-08','Sara M.',
+`Låntagaren har bokat en dator men inloggningsskärmen godtar inte kortet.
+### Kontrollera
+1. Att bokningen gäller rätt dator och tid.
+2. Att klienten på datorn har kontakt med servern (grön ikon i hörnet).
+### Lösning
+Starta om klienten på datorn. Hjälper inte det, starta om datorn.`);
+add('netloan','Utskrifter fastnar i kön',['Felsökning','Utskrift'],'2026-12-04','Johan S.',
+`Utskriftsjobb blir liggande med status "Väntar".
+### Lösning
+1. Kontrollera att skrivaren är på och har papper.
+2. Rensa kön i administrationen under Utskrifter.
+3. Be låntagaren skriva ut igen.`,
+[{by:'Sara M.',date:'2026-12-05',t:'Om flera bibliotek har problem samtidigt, kontrollera utskriftsservern innan ni rensar köer.'}]);
+add('netloan','Lägga till en ny dator i en grupp',['Rutin','Installation'],'2026-11-25','Anna L.',
+`1. Installera klienten på datorn.
+2. Gå till administrationen och välj Datorer.
+3. Godkänn den nya datorn och lägg den i rätt grupp.
+4. Testa att boka den.`);
+add('netloan','Maxtid per dag går inte att ändra',['Känt fel','Bokning'],'2026-11-11','Johan S.',
+`Ändringar av maxtid per dag sparas inte för vissa grupper.
+### Workaround
+Ändra värdet på gruppnivå i stället för på enskilda datorer.`);
+add('netloan','Kan gäster boka utan lånekort?',['FAQ','Bokning'],'2026-10-09','Sara M.',
+`Ja, om biblioteket har aktiverat gästbiljetter. Personalen skriver ut en biljett med kod som gäller en session.`);
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const fmt=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+const rel=s=>{const n=Math.round((pd(today())-pd(s))/864e5);return n<=0?'idag':n==1?'igår':n<7?'för '+n+' dagar sedan':fmt(s)};
+const plain=b=>b.replace(/^###\s*/gm,'').replace(/\n+/g,' ');
+let user=null,st={q:'',tags:[],sort:'date'},gq='';
+
+const hl=(t,q)=>{t=esc(t);if(!q)return t;const w=q.trim().split(/\s+/).filter(Boolean).map(x=>esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return w.length?t.replace(new RegExp('('+w.join('|')+')','gi'),'<mark>$1</mark>'):t};
+const MIN=3;
+const eff=q=>q.trim().length>=MIN?q:'';
+const hint=q=>{const n=q.trim().length;return n&&n<MIN?`Skriv minst ${MIN} tecken för att söka.`:''};
+const match=(a,q)=>{if(!q.trim())return true;const h=(a.title+' '+a.body+' '+a.tags.join(' ')).toLowerCase();return q.toLowerCase().trim().split(/\s+/).every(w=>h.includes(w))};
+const snip=(a,q)=>{const t=plain(a.body);const w=q.trim().split(/\s+/)[0];let i=w?t.toLowerCase().indexOf(w.toLowerCase()):-1;const s=Math.max(0,i-50);return (s?'… ':'')+t.slice(s,s+150)+(t.length>s+150?' …':'')};
+const chip=t=>`<span class="chip${TYPER.includes(t)?' typ':''}">${esc(t)}</span>`;
+const byDate=(x,y)=>y.date.localeCompare(x.date);
+const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+
+const render=a=>{
+  const h=location.hash.slice(1)||'start';
+  const m=h.match(/^artikel-(\d+)$/);
+  if(P[h]){if(a!==true)st={q:'',tags:[],sort:'date'};product(h)}
+  else if(m&&A.find(x=>x.id==m[1]))article(A.find(x=>x.id==m[1]));
+  else start();
+  authUI();
+};
+const setP=p=>{const r=document.documentElement.style;r.setProperty('--p',p?P[p].c:'var(--blue)');r.setProperty('--pd',p?P[p].cd:'var(--blue-d)');r.setProperty('--on',p?P[p].on:'#fff');r.setProperty('--ts',p&&P[p].on=='#fff'?'0 1px 2px rgba(0,0,0,.18)':'none')};
+
+function start(){
+  setP(null);$('#crumb').innerHTML='';
+  const tiles=Object.entries(P).map(([k,p])=>{const l=A.filter(a=>a.p==k).sort(byDate);return `<a class="tile" href="#${k}" style="--c:${p.c};--on:${p.on};--ts:${p.on=='#fff'?'0 1px 2px rgba(0,0,0,.18)':'none'}">
+    <b>${p.name}</b><div><div class="n">${l.length}<span>artiklar</span></div><div class="meta">Senast uppdaterad<br><span class="nw">${rel(l[0].date)}</span></div><div class="go">Öppna ${p.name} →</div></div></a>`}).join('');
+  $('#app').innerHTML=`<div class="wrap"><section class="hero"><h1>Supportdokumentation</h1>
+    <div><div class="search">${icon}<input id="gs" type="search" placeholder="Sök i WeLib, Arena och NetLoan" aria-label="Sök i alla produkter" value="${esc(gq)}"></div><p class="hint" id="gh" aria-live="polite"></p></div></section>
+    <div id="gres"></div></div>`;
+  const draw=()=>{
+    const q=eff(gq);$('#gh').textContent=hint(gq);
+    if(!q){
+      const rec=[...A].sort(byDate).slice(0,5);
+      $('#gres').innerHTML=`<div class="tiles">${tiles}</div><section class="sec"><h2>Senast uppdaterat</h2><ul class="list">${rec.map(a=>resRow(a,'',true)).join('')}</ul></section>`;
+    }else{
+      const r=A.filter(a=>match(a,q)).sort(byDate);
+      const per=Object.keys(P).map(k=>`${P[k].name} ${r.filter(a=>a.p==k).length}`).join(' · ');
+      $('#gres').innerHTML=`<section class="sec" style="padding-top:8px"><div class="bar"><span class="cnt">${r.length} träffar</span><span style="color:var(--mut)">${per}</span></div>
+      ${r.length?`<ul class="list">${r.map(a=>resRow(a,q,true)).join('')}</ul>`:`<p class="empty">Inga träffar på "${esc(q)}".</p>`}</section>`;
+    }
+  };
+  draw();
+  $('#gs').addEventListener('input',e=>{gq=e.target.value;draw()});
+}
+function resRow(a,q,showP){
+  return `<li><a class="row" href="#artikel-${a.id}"><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${showP?`<span class="pb" style="--c:${P[a.p].c};--on:${P[a.p].on}">${P[a.p].name}</span>`:''}<span class="tt">${hl(a.title,q)}</span></span>
+  <span class="when">${rel(a.date)}</span><span class="ex">${hl(snip(a,q),q)}</span><span class="chips">${a.tags.map(chip).join('')}</span></a></li>`;
+}
+
+function product(k){
+  const p=P[k];setP(k);
+  $('#crumb').innerHTML=`<span>/</span><span class="dot"></span><a href="#${k}">${p.name}</a>`;
+  $('#app').innerHTML=`<div class="band"><div class="wrap"><h1>${p.name}</h1><p>${p.d}</p>
+    <div class="search">${icon}<input id="ps" type="search" placeholder="Sök i ${p.name}: titel, innehåll eller tagg" aria-label="Sök i ${p.name}" value="${esc(st.q)}"></div><p class="hint" id="ph" aria-live="polite"></p></div></div>
+    <div class="wrap prod"><aside class="side" id="side"></aside><section><div class="bar"><span class="cnt" id="cnt"></span><button class="clear" id="clr" hidden>Rensa filter</button><span class="sp"></span>
+    <select id="sort" aria-label="Sortering"><option value="date">Senast uppdaterad</option><option value="az">A–Ö</option></select>
+    <button class="btn pri" id="new">+ Ny artikel</button></div><div id="res"></div></section></div>`;
+  $('#sort').value=st.sort;
+  const draw=()=>{
+    const all=A.filter(a=>a.p==k);
+    const q=eff(st.q);
+    const base=all.filter(a=>match(a,q));
+    const r=base.filter(a=>st.tags.every(t=>a.tags.includes(t))).sort(st.sort=='az'?(x,y)=>x.title.localeCompare(y.title,'sv'):byDate);
+    const tags=[...new Set(all.flatMap(a=>a.tags))];
+    const grp=(n,l)=>`<h3>${n}</h3><div class="grp">${l.map(t=>`<button class="tag${st.tags.includes(t)?' on':''}" data-t="${esc(t)}" aria-pressed="${st.tags.includes(t)}"><span>${esc(t)}</span><small>${base.filter(a=>a.tags.includes(t)).length}</small></button>`).join('')}</div>`;
+    $('#side').innerHTML=grp('Typ',TYPER.filter(t=>tags.includes(t)))+grp('Ämne',tags.filter(t=>!TYPER.includes(t)).sort((x,y)=>x.localeCompare(y,'sv')));
+    $('#cnt').textContent=r.length+(r.length==1?' artikel':' artiklar');
+    $('#clr').hidden=!(st.q||st.tags.length);
+    $('#ph').textContent=hint(st.q);
+    $('#res').innerHTML=(r.length?`<ul class="list">${r.map(a=>resRow(a,q,false)).join('')}</ul>`:'<p class="empty">Inga artiklar matchar. Prova att ta bort en tagg eller ändra sökningen.</p>');
+    $('#side').querySelectorAll('.tag').forEach(b=>b.onclick=()=>{const t=b.dataset.t;st.tags=st.tags.includes(t)?st.tags.filter(x=>x!=t):[...st.tags,t];draw()});
+  };
+  draw();
+  $('#ps').addEventListener('input',e=>{st.q=e.target.value;draw()});
+  $('#sort').onchange=e=>{st.sort=e.target.value;draw()};
+  $('#clr').onclick=()=>{st.q='';st.tags=[];$('#ps').value='';draw()};
+  $('#new').onclick=()=>needLogin(()=>editor(null,k));
+}
+
+function md(b){
+  let h='',list=null;
+  const close=()=>{if(list){h+=`</${list}>`;list=null}};
+  for(const raw of b.split('\n')){
+    const l=raw.trim();let m;
+    if(!l){close();continue}
+    if(m=l.match(/^###\s*(.*)/)){close();h+=`<h3>${esc(m[1])}</h3>`}
+    else if(m=l.match(/^\d+\.\s+(.*)/)){if(list!='ol'){close();h+='<ol>';list='ol'}h+=`<li>${esc(m[1])}</li>`}
+    else if(m=l.match(/^[-*]\s+(.*)/)){if(list!='ul'){close();h+='<ul>';list='ul'}h+=`<li>${esc(m[1])}</li>`}
+    else{close();h+=`<p>${esc(l)}</p>`}
+  }
+  close();return h;
+}
+const ini=n=>esc(n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase());
+
+function article(a){
+  const p=P[a.p];setP(a.p);
+  $('#crumb').innerHTML=`<span>/</span><span class="dot"></span><a href="#${a.p}">${p.name}</a><span>/</span><span>Artikel</span>`;
+  $('#app').innerHTML=`<div class="wrap art"><article>
+    <div class="chips">${a.tags.map(t=>`<a href="#${a.p}" data-t="${esc(t)}" class="tl" style="text-decoration:none">${chip(t)}</a>`).join('')}</div>
+    <h1>${esc(a.title)}</h1>
+    <div class="am">Senast uppdaterad ${fmt(a.date)}</div>
+    <div class="body">${md(a.body)}</div>
+    <section class="cm"><h2>Kommentarer (${a.comments.length})</h2>
+      ${a.comments.map(c=>`<div class="c"><div class="av" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></div><div><div class="who">Kommentar<span>${rel(c.date)}</span></div><p>${esc(c.t)}</p></div></div>`).join('')||'<p style="color:var(--mut)">Inga kommentarer än.</p>'}
+      <div class="f" style="margin-top:12px"><label for="ct">Lägg till information</label><textarea id="ct" rows="3" placeholder="Något som saknas eller har ändrats?"></textarea></div>
+      <div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="btn pri" id="cb">Kommentera</button></div>
+    </section></article>
+    <aside class="box"><button class="btn pri" id="ed">Redigera artikel</button><a class="btn" href="#${a.p}" style="text-align:center;text-decoration:none">Tillbaka till ${p.name}</a>
+    <div style="color:var(--mut);font-size:14px">Skapad i ${p.name}. ${a.comments.length} kommentar${a.comments.length==1?'':'er'}.</div></aside></div>`;
+  document.querySelectorAll('.tl').forEach(l=>l.onclick=e=>{e.preventDefault();st={q:'',tags:[l.dataset.t],sort:'date'};history.pushState(null,'','#'+a.p);render(true)});
+  $('#ed').onclick=()=>needLogin(()=>editor(a,a.p));
+  $('#cb').onclick=()=>needLogin(()=>{const t=$('#ct').value.trim();if(!t){$('#ct').focus();return}a.comments.push({date:today(),t});article(a);toast('Kommentaren är tillagd')});
+  scrollTo(0,0);
+}
+
+const ov=$('#ov'),dlg=$('#dlg');
+const closeD=()=>ov.classList.remove('open');
+ov.addEventListener('click',e=>{if(e.target==ov)closeD()});
+addEventListener('keydown',e=>{if(e.key=='Escape')closeD()});
+
+function needLogin(fn){if(user)fn();else login(fn)}
+function login(after){
+  dlg.innerHTML=`<h2>Logga in</h2><p style="margin:0;color:var(--mut)">Inloggning krävs för att skriva och kommentera.</p>
+  <form id="lf" style="display:grid;gap:14px"><div class="f"><label for="lp">Teamets lösenord</label><input id="lp" type="password" autocomplete="current-password"></div>
+  <div class="acts"><button type="button" class="btn" id="lx">Avbryt</button><button class="btn pri">Logga in</button></div>
+  <small style="color:var(--mut)">Skiss: valfritt lösenord fungerar, inget skickas.</small></form>`;
+  ov.classList.add('open');$('#lp').focus();
+  $('#lx').onclick=closeD;
+  $('#lf').onsubmit=e=>{e.preventDefault();user='team';closeD();authUI();toast('Inloggad');after&&after()};
+}
+function authUI(){
+  $('#auth').innerHTML=user?`<div class="user"><span class="dot" style="background:#1fae6b"></span><span>Inloggad</span><button class="btn" id="lo">Logga ut</button></div>`:`<button class="btn" id="li">Logga in</button>`;
+  if(user)$('#lo').onclick=()=>{user=null;authUI();toast('Utloggad')};else $('#li').onclick=()=>login();
+}
+
+function editor(a,k){
+  const tags=[...new Set(A.filter(x=>x.p==k).flatMap(x=>x.tags))];
+  dlg.innerHTML=`<h2>${a?'Redigera artikel':'Ny artikel i '+P[k].name}</h2>
+  <div class="f"><label for="et">Rubrik</label><input id="et" value="${a?esc(a.title):''}" placeholder="Beskriv problemet som man söker på det"></div>
+  <div class="f"><label for="eg">Taggar</label><input id="eg" list="tl" value="${a?esc(a.tags.join(', ')):''}" placeholder="Felsökning, Inloggning"><datalist id="tl">${tags.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+  <small>Separera med komma. Befintliga: ${tags.map(esc).join(', ')}</small></div>
+  <div class="f"><label for="eb">Innehåll</label><textarea id="eb" rows="11">${a?esc(a.body):'Kort beskrivning av problemet.\n### Lösning\n1. Första steget\n2. Andra steget'}</textarea>
+  <small>### ger en underrubrik, 1. en numrerad lista, - en punktlista.</small></div>
+  <div class="acts"><button class="btn" id="ex">Avbryt</button><button class="btn pri" id="es">Spara</button></div>`;
+  ov.classList.add('open');$('#et').focus();
+  $('#ex').onclick=closeD;
+  $('#es').onclick=()=>{
+    const t=$('#et').value.trim();if(!t){$('#et').focus();return}
+    const tg=[...new Set($('#eg').value.split(',').map(x=>x.trim()).filter(Boolean))];
+    if(a){Object.assign(a,{title:t,tags:tg,body:$('#eb').value,date:today()})}
+    else{add(k,t,tg,today(),'',$('#eb').value);a=A[A.length-1]}
+    closeD();toast('Artikeln är sparad');
+    if(location.hash=='#artikel-'+a.id)render();else location.hash='artikel-'+a.id;
+  };
+}
+
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+
+addEventListener('hashchange',()=>render());
+render();
+}
+</script>
+</body>
+</html>
