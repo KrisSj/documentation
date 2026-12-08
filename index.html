@@ -26,7 +26,14 @@ button,input,textarea,select{font:inherit;color:inherit}
 header.top{border-bottom:1px solid var(--line);background:var(--bg)}
 .hbar{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px}
-.logo svg{width:32px;height:34px}
+.logo svg{width:32px;height:34px;overflow:visible}
+.bk{transform-box:fill-box;transform-origin:50% 100%}
+.logo:hover .bk,.logo:focus-visible .bk{animation:hop .5s cubic-bezier(.3,1.6,.5,1) both}
+.logo:hover .bk:nth-child(2),.logo:focus-visible .bk:nth-child(2){animation-delay:.07s}
+.logo:hover .bk:nth-child(3),.logo:focus-visible .bk:nth-child(3){animation-delay:.14s}
+@keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-4px) scaleY(1.03)}65%{transform:translateY(0) scaleY(.97)}100%{transform:none}}
+.band.roll{animation:roll .5s cubic-bezier(.22,.8,.24,1) both}
+@keyframes roll{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 .crumb{display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:500}
 .crumb a{text-decoration:none}.crumb a:hover{color:var(--ink)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--pd);flex:none;display:inline-block}
@@ -173,12 +180,12 @@ figure{margin:18px 0}figure img{max-width:100%;border:1px solid var(--line);bord
 @media(max-width:980px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.tile{min-height:150px;padding:20px}.tile .n{font-size:34px}.row{grid-template-columns:minmax(0,1fr)}.when{text-align:left}}
-@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}.logo .bk,.band.roll{animation:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap hbar">
-  <a class="logo" href="#start" aria-label="Dokumentation, till startsidan"><svg aria-hidden="true" viewBox="0 0 32 34"><rect x="2" y="10" width="8" height="22" rx="1.6" fill="#82563A"/><path d="M3.5 14.5h5M3.5 27.5h5" stroke="#E7F8E5" stroke-width="1.4"/><rect x="11.9" y="6.4" width="7.7" height="25.2" rx="1.4" fill="#E7F8E5" stroke="#8fbf8b" stroke-width=".8"/><path d="M13 11h5.5M13 27.5h5.5" stroke="#2D95D7" stroke-width="1.4"/><rect x="21.5" y="13" width="8" height="19" rx="1.6" fill="#952834"/><path d="M23 17h5M23 27.5h5" stroke="#E7F8E5" stroke-width="1.4"/><rect x="0.5" y="32" width="31" height="1.6" rx=".8" fill="#2D95D7" opacity=".55"/></svg>Dokumentation</a>
+  <a class="logo" href="#start" aria-label="Dokumentation, till startsidan"><svg aria-hidden="true" viewBox="0 0 32 34"><g class="bk"><rect x="2" y="10" width="8" height="22" rx="1.6" fill="#82563A"/><path d="M3.5 14.5h5M3.5 27.5h5" stroke="#E7F8E5" stroke-width="1.4"/></g><g class="bk"><rect x="11.9" y="6.4" width="7.7" height="25.2" rx="1.4" fill="#E7F8E5" stroke="#8fbf8b" stroke-width=".8"/><path d="M13 11h5.5M13 27.5h5.5" stroke="#2D95D7" stroke-width="1.4"/></g><g class="bk"><rect x="21.5" y="13" width="8" height="19" rx="1.6" fill="#952834"/><path d="M23 17h5M23 27.5h5" stroke="#E7F8E5" stroke-width="1.4"/></g></svg>Dokumentation</a>
   <div class="crumb" id="crumb"></div>
   <div class="sp"></div>
   <div id="auth"></div>
@@ -408,14 +415,17 @@ const byDate=(x,y)=>(y.date+y.time).localeCompare(x.date+x.time);
 const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
 const byId=id=>A.find(x=>x.id==id);
 
+let lastView='';
 function render(keep){
   const h=location.hash.slice(1)||'start';
+  const prev=lastView;lastView=h;
   let m;
-  if(P[h]){if(keep!==true)st={q:'',tags:[],sort:'date'};product(h)}
+  if(P[h]){if(keep!==true)st={q:'',tags:[],sort:'date'};product(h,prev!==h)}
   else if((m=h.match(/^artikel-(\d+)$/))&&byId(m[1]))article(byId(m[1]),keep===true);
   else if((m=h.match(/^historik-(\d+)$/))&&byId(m[1])){if(user)historyView(byId(m[1]));else{history.replaceState(null,'','#artikel-'+m[1]);article(byId(m[1]),keep===true)}}
   else start();
   authUI();
+  if(keep!==true&&prev!==h&&!/^artikel-/.test(h))scrollTo(0,0);
 }
 const setP=p=>{const r=document.documentElement.style;r.setProperty('--p',p?P[p].c:'var(--blue)');r.setProperty('--pd',p?P[p].cd:'var(--blue-d)');r.setProperty('--on',p?P[p].on:'#fff');r.setProperty('--ts',p&&P[p].on=='#fff'?'0 1px 2px rgba(0,0,0,.18)':'none')};
 const crumb=(k,extra)=>{$('#crumb').innerHTML=`<span>/</span><span class="dot"></span><a href="#${k}">${P[k].name}</a>`+(extra?`<span>/</span><span>${extra}</span>`:'')};
@@ -448,9 +458,9 @@ function resRow(a,q,showP){
   <span class="when">${rel(a.date)}</span><span class="ex">${hl(snip(a,q),q)}</span><span class="chips">${a.tags.map(chip).join('')}${extra?`<span class="chip" style="background:none;border-color:transparent;color:var(--mut)">${extra}</span>`:''}</span></a></li>`;
 }
 
-function product(k){
+function product(k,roll){
   const p=P[k];setP(k);crumb(k);
-  $('#app').innerHTML=`<div class="band"><div class="wrap"><h1>${p.name}</h1><p>${p.d}</p>
+  $('#app').innerHTML=`<div class="band${roll?' roll':''}"><div class="wrap"><h1>${p.name}</h1><p>${p.d}</p>
     <div class="search">${icon}<input id="ps" type="search" placeholder="Sök i ${p.name}: titel, innehåll eller tagg" aria-label="Sök i ${p.name}" value="${esc(st.q)}"></div><p class="hint" id="ph" aria-live="polite"></p></div></div>
     <div class="wrap prod"><aside class="side" id="side"></aside><section><div class="bar"><span class="cnt" id="cnt"></span><button class="clear" id="clr" hidden>Rensa filter</button><span class="sp"></span>
     <select id="sort" aria-label="Sortering"><option value="date">Senast uppdaterad</option><option value="az">A–Ö</option></select>
