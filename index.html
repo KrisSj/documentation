@@ -130,7 +130,9 @@ textarea:focus,.f input:focus{border-color:var(--p);outline:none}
 .ov{position:fixed;inset:0;background:rgba(10,12,16,.5);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow:auto;z-index:9}
 .ov.open{display:flex}
 .dlg{background:var(--bg);border-radius:16px;padding:26px;width:min(640px,100%);display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-.dlg h2{margin:0}
+.dlg h2{margin:0;padding-right:52px}
+.dx{position:sticky;top:12px;justify-self:end;margin:-12px -12px -56px 0;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.dx:hover{background:var(--soft)}
 .f{display:grid;gap:6px}.f label{font-weight:600;font-size:15px}.f small{color:var(--mut)}
 .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .note{font-size:13px;color:var(--mut);text-align:center;padding:20px 0 28px;border-top:1px solid var(--line)}
@@ -552,7 +554,7 @@ function article(a,keep){
     ${user?`<div class="ver"><b>Version ${v.n}</b> · ändrad ${rel(v.date)} ${esc(v.time)}</div><a class="btn" href="#historik-${a.id}" style="text-align:center;text-decoration:none">Versionshistorik</a>`:''}
     </aside></div>`;
   document.querySelectorAll('.tl').forEach(l=>l.onclick=e=>{e.preventDefault();st={q:'',tags:[l.dataset.t],sort:'date'};history.pushState(null,'','#'+a.p);render(true)});
-  document.querySelectorAll('.th').forEach(b=>b.onclick=()=>{const f=a.files.find(x=>x.id==b.dataset.f);if(!f)return;dlg.className='dlg wide';dlg.innerHTML=`<h2 style="overflow-wrap:anywhere">${esc(f.name)}</h2><img class="big" src="${esc(f.url)}" alt="${esc(f.name)}"><div class="acts"><button class="btn" id="bx">Stäng</button></div>`;ov.classList.add('open');$('#bx').onclick=closeD});
+  document.querySelectorAll('.th').forEach(b=>b.onclick=()=>{const f=a.files.find(x=>x.id==b.dataset.f);if(!f)return;dlg.className='dlg wide';dlg.innerHTML=`<h2 style="overflow-wrap:anywhere">${esc(f.name)}</h2><img class="big" src="${esc(f.url)}" alt="${esc(f.name)}"><div class="acts"><button class="btn" id="bx">Stäng</button></div>`;showD();$('#bx').onclick=closeD});
   $('#ed').onclick=()=>needLogin(()=>editor(a,a.p));
   $('#cb').onclick=()=>{const t=$('#ct').value.trim();if(!t){$('#ct').focus();return}needLogin(()=>{a.comments.push({date:today(),t});article(a,true);toast('Kommentaren är tillagd')})};
   if(!keep)scrollTo(0,0);
@@ -598,7 +600,7 @@ function historyView(a,sel){
     <h2 style="font-size:17px">Text${o?` · ${nChanged} ändrade rader`:''}</h2>
     <div class="diff">${d.map(([t,l])=>`<div class="dl ${t}"><i>${t=='add'?'+':t=='del'?'−':''}</i><span>${esc(l)||' '}</span></div>`).join('')}</div></section></div>`;
   document.querySelectorAll('.vb').forEach(b=>b.onclick=()=>historyView(a,+b.dataset.n));
-  $('#full').onclick=()=>{dlg.className='dlg wide';dlg.innerHTML=`<h2>Version ${v.n}: ${esc(v.title)}</h2><div class="chips">${v.tags.map(chip).join('')}</div><div class="body">${md(v.body,v.files)}</div>${v.links.length?`<h2 style="font-size:17px">Relaterat</h2><ul class="links">${v.links.map(linkHtml).join('')}</ul>`:''}<div class="acts"><button class="btn" id="bx">Stäng</button></div>`;ov.classList.add('open');$('#bx').onclick=closeD};
+  $('#full').onclick=()=>{dlg.className='dlg wide';dlg.innerHTML=`<h2>Version ${v.n}: ${esc(v.title)}</h2><div class="chips">${v.tags.map(chip).join('')}</div><div class="body">${md(v.body,v.files)}</div>${v.links.length?`<h2 style="font-size:17px">Relaterat</h2><ul class="links">${v.links.map(linkHtml).join('')}</ul>`:''}<div class="acts"><button class="btn" id="bx">Stäng</button></div>`;showD();$('#bx').onclick=closeD};
   if($('#rs'))$('#rs').onclick=()=>{
     Object.assign(a,{title:v.title,tags:[...v.tags],body:v.body,links:clone(v.links),files:v.files.map(f=>({...f})),date:today(),time:now()});
     snap(a,`Återställd från version ${v.n}`);toast(`Version ${v.n} är återställd som version ${a.versions.length}`);historyView(a);
@@ -607,6 +609,7 @@ function historyView(a,sel){
 
 const ov=$('#ov'),dlg=$('#dlg');
 const closeD=()=>ov.classList.remove('open');
+const showD=()=>{if(!dlg.querySelector('.dx'))dlg.insertAdjacentHTML('afterbegin','<button type="button" class="dx" aria-label="Stäng">×</button>');dlg.querySelector('.dx').onclick=closeD;ov.classList.add('open')};
 ov.addEventListener('click',e=>{if(e.target==ov)closeD()});
 addEventListener('keydown',e=>{if(e.key=='Escape')closeD()});
 
@@ -617,7 +620,7 @@ function login(after){
   <form id="lf" style="display:grid;gap:14px"><div class="f"><label for="lp">Teamets lösenord</label><input id="lp" type="password" autocomplete="current-password"></div>
   <div class="acts"><button type="button" class="btn" id="lx">Avbryt</button><button class="btn pri">Logga in</button></div>
   <small style="color:var(--mut)">Skiss: valfritt lösenord fungerar, inget skickas.</small></form>`;
-  ov.classList.add('open');$('#lp').focus();
+  showD();$('#lp').focus();
   $('#lx').onclick=closeD;
   $('#lf').onsubmit=e=>{e.preventDefault();user='team';closeD();render(true);toast('Inloggad');after&&after()};
 }
@@ -641,7 +644,7 @@ function editor(a,k){
   <div class="f"><label>Relaterade länkar</label><div id="ll" style="display:grid;gap:8px"></div><div><button type="button" class="btn small" id="la">+ Lägg till länk</button></div></div>
   <div class="f"><label for="en">Vad ändrades? <span style="font-weight:400;color:var(--mut)">(valfritt, syns i versionshistoriken)</span></label><input id="en" placeholder="t.ex. Lade till steg för låst konto"></div>
   <div class="acts"><button class="btn" id="ex">Avbryt</button><button class="btn pri" id="es">Spara</button></div>`;
-  ov.classList.add('open');$('#et').focus();
+  showD();$('#et').focus();
   const arts=A.filter(x=>!a||x.id!=a.id).sort((x,y)=>(x.p+x.title).localeCompare(y.p+y.title,'sv'));
   const readLinks=()=>{ls=[...document.querySelectorAll('.lrow')].map((r,i)=>{
     const type=r.querySelector('.lt').value,u=r.querySelector('.lu'),old=ls[i]||{};
