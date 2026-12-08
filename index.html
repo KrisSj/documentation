@@ -37,7 +37,8 @@ header.top{border-bottom:1px solid var(--line);background:var(--bg)}
 .band{position:relative}
 .band.unroll::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,var(--uc),color-mix(in srgb,var(--uc) 90%,#000));animation:unroll .5s cubic-bezier(.22,.8,.24,1) both}
 @keyframes unroll{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(100% 0 0 0)}}
-.crumb{display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:500}
+.crumb{display:flex;align-items:baseline;gap:8px;color:var(--mut);font-weight:500;align-self:center;height:34px;padding-top:8px;line-height:27px}
+.crumb .dot{align-self:center;margin-top:1px}
 .crumb a{text-decoration:none}.crumb a:hover{color:var(--ink)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--pd);flex:none;display:inline-block}
 .sp{flex:1}
