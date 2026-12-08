@@ -208,3 +208,11 @@ for(const [t,cr,crt,note] of [
   a.versions.unshift({...v,date:cr,time:crt,note:'Skapad',body:parts.length>1?parts.slice(0,-1).join('\n'):v.body,tags:[...v.tags],links:clone(v.links),files:v.files.map(f=>({...f}))});
   v.note=note;a.versions.forEach((x,i)=>x.n=i+1);
 }
+
+// Förslag på artiklar som saknas, från besökare som inte är inloggade. Sparas bara i minnet, som allt annat i skissen.
+export const F=[];
+let nfid=1;
+export function addF(p,title,text,name,date,time){const f={id:nfid++,p,title,text,name,date,time};F.push(f);return f}
+addF('welib','Hur kopplar man ett nytt lånekort till ett befintligt konto?','Vi får ofta frågan från bibliotekarier, men hittar ingen rutin för det.','Anna','2026-12-07','14:22');
+addF('netloan','Kvitto vid utskrift','Kan låntagaren få ett kvitto på vad utskriften kostade? Vad svarar vi kunden?','','2026-12-05','09:48');
+addF('welib','Felkoder vid import','En lista över felkoderna i importloggen och vad de betyder.','Jonas','2026-11-29','16:05');

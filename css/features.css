@@ -44,3 +44,9 @@
 .chg{display:grid;gap:6px;margin:0 0 16px;padding:0;list-style:none;font-size:15px}
 .chg li{padding:8px 12px;border-radius:8px;background:var(--soft)}
 .chg ins{text-decoration:none;color:#1d8a46;font-weight:600}.chg del{color:#c23b3b}
+.fgn{background:light-dark(#dff5e6,#12301f);border:1px solid light-dark(#8fd3a6,#2c6b45);color:light-dark(#145c32,#a6e8bf);border-radius:6px;padding:0 7px;font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+.sug{display:inline-flex;align-items:center;gap:8px}
+.f select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);font-size:16px}
+.f select:focus{border-color:var(--p);outline:none}
+.sglist .txt{margin:4px 0 0;color:var(--ink)}
+@media(max-width:520px){.rvl .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rvl{padding:9px 12px}}

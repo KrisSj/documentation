@@ -33,6 +33,7 @@ js/
     article.js        artikel, liknande artiklar, markering för översyn
     history.js        versionshistorik och återställning
     review.js         sidan "Att se över"
+    suggest.js        "Föreslå artikel" för besökare och sidan Förslag (#forslag) för inloggade
 designs/              tre fristående designförslag (A, B, C) att jämföra med
 ```
 

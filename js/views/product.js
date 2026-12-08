@@ -2,16 +2,18 @@
 import {A, P, TYPER} from '../data.js';
 import {st} from '../state.js';
 import {$, byDate, eff, esc, hint, icon, match, resRow, setP} from '../util.js';
-import {needLogin} from '../ui.js';
+import {needLogin, user} from '../ui.js';
+import {suggestDlg} from './suggest.js';
 import {editor} from '../editor.js';
 
+const BUBBLE='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.5 10.5h5" stroke-linecap="round"/></svg>';
 export function product(k,roll){
   const p=P[k];setP(k);
   $('#app').innerHTML=`<div class="band${roll?' roll':''}"><div class="wrap"><h1>${p.name}</h1><p>${p.d}</p>
     <div class="search">${icon}<input id="ps" type="search" placeholder="Sök i ${p.name}: titel, innehåll eller tagg" aria-label="Sök i ${p.name}" value="${esc(st.q)}"></div><p class="hint" id="ph" aria-live="polite"></p></div></div>
     <div class="wrap prod"><aside class="side" id="side"></aside><section><div class="bar"><span class="cnt" id="cnt"></span><button class="clear" id="clr" hidden>Rensa filter</button><span class="sp"></span>
     <select id="sort" aria-label="Sortering"><option value="date">Senast uppdaterad</option><option value="az">A–Ö</option></select>
-    <button class="btn pri" id="new">+ Ny artikel</button></div><div id="res"></div></section></div>`;
+    ${user?'<button class="btn pri" id="new">+ Ny artikel</button>':`<button class="btn sug" id="sug">${BUBBLE}Föreslå artikel</button>`}</div><div id="res"></div></section></div>`;
   $('#sort').value=st.sort;
   const draw=()=>{
     const all=A.filter(a=>a.p==k);
@@ -31,5 +33,5 @@ export function product(k,roll){
   $('#ps').addEventListener('input',e=>{st.q=e.target.value;draw()});
   $('#sort').onchange=e=>{st.sort=e.target.value;draw()};
   $('#clr').onclick=()=>{st.q='';st.tags=[];$('#ps').value='';draw()};
-  $('#new').onclick=()=>needLogin(()=>editor(null,k));
+  if(user)$('#new').onclick=()=>needLogin(()=>editor(null,k));else $('#sug').onclick=()=>suggestDlg(k);
 }

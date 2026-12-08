@@ -1,5 +1,5 @@
 // Dialoger, inloggning, sidhuvudets högra del och toast-meddelanden.
-import {A} from './data.js';
+import {A, F} from './data.js';
 import {$} from './util.js';
 import {render} from './main.js';
 
@@ -22,7 +22,7 @@ export function login(after){
   $('#lf').onsubmit=e=>{e.preventDefault();user='team';closeD();render(true);toast('Inloggad');after&&after()};
 }
 export function authUI(){
-  $('#auth').innerHTML=user?`<div class="user"><a class="btn rvl" href="#oversyn">Att se över <span class="rvn">${A.filter(a=>a.review).length}</span></a><span class="dot" style="background:#1fae6b"></span><span>Inloggad</span><button class="btn" id="lo">Logga ut</button></div>`:`<button class="btn" id="li">Logga in</button>`;
+  $('#auth').innerHTML=user?`<div class="user"><a class="btn rvl" href="#forslag" title="Förslag från besökare" aria-label="Förslag, ${F.length}"><span class="lbl">Förslag</span> <span class="fgn">${F.length}</span></a><a class="btn rvl" href="#oversyn" title="Artiklar att se över" aria-label="Att se över, ${A.filter(a=>a.review).length}"><span class="lbl">Att se över</span> <span class="rvn">${A.filter(a=>a.review).length}</span></a><span class="dot" style="background:#1fae6b"></span><span>Inloggad</span><button class="btn" id="lo">Logga ut</button></div>`:`<button class="btn" id="li">Logga in</button>`;
   if(user)$('#lo').onclick=()=>{user=null;closeD();render(true);toast('Utloggad')};else $('#li').onclick=()=>login();
 }
 

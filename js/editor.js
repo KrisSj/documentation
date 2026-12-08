@@ -5,12 +5,12 @@ import {closeD, dlg, showD, toast} from './ui.js';
 import {render} from './main.js';
 
 export const MAXF=5*1048576;
-export function editor(a,k){
+export function editor(a,k,pre={}){
   const tags=[...new Set(A.filter(x=>x.p==k).flatMap(x=>x.tags))];
   let ls=a?clone(a.links):[],fs=a?a.files.map(f=>({...f})):[];
   dlg.className='dlg wide';
   dlg.innerHTML=`<h2>${a?'Redigera artikel':'Ny artikel i '+P[k].name}</h2>
-  <div class="f"><label for="et">Rubrik</label><input id="et" value="${a?esc(a.title):''}" placeholder="Beskriv problemet som man söker på det"></div>
+  <div class="f"><label for="et">Rubrik</label><input id="et" value="${a?esc(a.title):esc(pre.title||'')}" placeholder="Beskriv problemet som man söker på det"></div>
   <div class="f"><label for="eg">Taggar</label><input id="eg" list="tl" value="${a?esc(a.tags.join(', ')):''}" placeholder="Felsökning, Inloggning"><datalist id="tl">${tags.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
   <small>Separera med komma. Befintliga: ${tags.map(esc).join(', ')}</small></div>
   <div class="f"><label for="eb">Innehåll</label><textarea id="eb" rows="10">${a?esc(a.body):'Kort beskrivning av problemet.\n### Lösning\n1. Första steget\n2. Andra steget'}</textarea>
@@ -66,7 +66,7 @@ export function editor(a,k){
     const clearRv=a&&a.review&&$('#rc')&&$('#rc').checked;
     const body=$('#eb').value.replace(/\s+$/,'');
     if(a){Object.assign(a,{title:t,tags:tg,body,links,files:fs,date:today(),time:now()});snap(a,note||'Ändrad');if(clearRv)a.review=null}
-    else{a=add(k,t,tg,today(),body,{time:now(),l:links,f:fs,note:note||'Skapad'})}
+    else{a=add(k,t,tg,today(),body,{time:now(),l:links,f:fs,note:note||'Skapad'});pre.onSave&&pre.onSave(a)}
     closeD();toast(`Sparad som version ${a.versions.length}`);
     if(location.hash=='#artikel-'+a.id)render(true);else location.hash='artikel-'+a.id;
   };
