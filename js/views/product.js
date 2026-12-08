@@ -6,14 +6,14 @@ import {needLogin, user} from '../ui.js';
 import {suggestDlg} from './suggest.js';
 import {editor} from '../editor.js';
 
-const BUBBLE='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.5 10.5h5" stroke-linecap="round"/></svg>';
+const BUBBLE='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/><path d="M12 7.5a3 3 0 0 1 2.6 1.5"/></svg>';
 export function product(k,roll){
   const p=P[k];setP(k);
   $('#app').innerHTML=`<div class="band${roll?' roll':''}"><div class="wrap"><h1>${p.name}</h1><p>${p.d}</p>
     <div class="search">${icon}<input id="ps" type="search" placeholder="Sök i ${p.name}: titel, innehåll eller tagg" aria-label="Sök i ${p.name}" value="${esc(st.q)}"></div><p class="hint" id="ph" aria-live="polite"></p></div></div>
     <div class="wrap prod"><aside class="side" id="side"></aside><section><div class="bar"><span class="cnt" id="cnt"></span><button class="clear" id="clr" hidden>Rensa filter</button><span class="sp"></span>
     <select id="sort" aria-label="Sortering"><option value="date">Senast uppdaterad</option><option value="az">A–Ö</option></select>
-    ${user?'<button class="btn pri" id="new">+ Ny artikel</button>':`<button class="btn sug" id="sug">${BUBBLE}Föreslå artikel</button>`}</div><div id="res"></div></section></div>`;
+    ${user?'<button class="btn ptc" id="new">+ Ny artikel</button>':`<button class="btn ptc sug" id="sug">${BUBBLE}Föreslå artikel</button>`}</div><div id="res"></div></section></div>`;
   $('#sort').value=st.sort;
   const draw=()=>{
     const all=A.filter(a=>a.p==k);

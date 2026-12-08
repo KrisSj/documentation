@@ -50,3 +50,6 @@
 .f select:focus{border-color:var(--p);outline:none}
 .sglist .txt{margin:4px 0 0;color:var(--ink)}
 @media(max-width:520px){.rvl .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rvl{padding:9px 12px}}
+/* Knapparna Ny artikel och Föreslå artikel på produktsidan: produktens färg och samma kontur som rutorna på startsidan. */
+.btn.ptc{background:var(--p);color:var(--on);border:1px solid light-dark(#14161a,color-mix(in srgb,var(--p) 82%,#000))}
+.btn.ptc:hover{filter:brightness(1.06)}
