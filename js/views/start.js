@@ -8,7 +8,7 @@ export function start(from){
   const tiles=Object.entries(P).map(([k,p])=>{const l=A.filter(a=>a.p==k).sort(byDate);return `<a class="tile" href="#${k}" style="--c:${p.c};--on:${p.on};--ts:${p.on=='#fff'?'0 1px 2px rgba(0,0,0,.18)':'none'}">
     <b>${p.name}</b><div><div class="n">${l.length}<span>artiklar</span></div><div class="meta">Senast uppdaterad<br><span class="nw">${l.length?rel(l[0].date):'aldrig'}</span></div><div class="go">Öppna ${p.name} →</div></div></a>`}).join('');
   $('#app').innerHTML=`<div class="band plain${from?' unroll':''}"${from?` style="--uc:${P[from].c}"`:''}><div class="wrap"><h1>Supportdokumentation</h1><p>Sök i alla delar, eller välj en nedan.</p>
-    <div class="search">${icon}<input id="gs" type="search" placeholder="Sök i WeLib, Arena, NetLoan och Support" aria-label="Sök i alla delar" value="${esc(gq)}"></div><p class="hint" id="gh" aria-live="polite"></p></div></div>
+    <div class="search">${icon}<input id="gs" type="search" placeholder="Sök i alla delar" aria-label="Sök i alla delar" value="${esc(gq)}"></div><p class="hint" id="gh" aria-live="polite"></p></div></div>
     <div class="wrap"><div id="gres" class="below"></div></div>`;
   const draw=()=>{
     const q=eff(gq);$('#gh').textContent=hint(gq);

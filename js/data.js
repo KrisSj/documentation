@@ -4,6 +4,7 @@ export const P={
   welib:{name:'WeLib',c:'var(--welib)',cd:'var(--welib-d)',on:'#fff',d:'Kunskapsbas för supporten av WeLib.'},
   arena:{name:'Arena',c:'var(--arena)',cd:'var(--arena-d)',on:'#1d3a24',d:'Kunskapsbas för supporten av Arena.'},
   netloan:{name:'NetLoan',c:'var(--netloan)',cd:'var(--netloan-d)',on:'#fff',d:'Kunskapsbas för supporten av NetLoan.'},
+  quria:{name:'Quria',c:'var(--quria)',cd:'var(--quria-d)',on:'#fff',d:'Kunskapsbas för supporten av Quria.'},
   support:{name:'Support',c:'var(--blue)',cd:'var(--blue-d)',on:'#fff',d:'Rutiner, kunder och sådant som gäller alla produkter.'}
 };
 export const TYPER=['Felsökning','Rutin','FAQ','Känt fel','Kontakt','Kund'];
@@ -139,6 +140,162 @@ add('netloan','Maxtid per dag går inte att ändra',['Känt fel','Bokning'],'202
 Ändra värdet på gruppnivå i stället för på enskilda datorer.`,{l:[{type:'dev',label:'DEV-1351',url:'https://example.com/dev/DEV-1351'}]});
 add('netloan','Kan gäster boka utan lånekort?',['FAQ','Bokning'],'2026-10-09',
 `Ja, om biblioteket har aktiverat gästbiljetter. Personalen skriver ut en biljett med kod som gäller en session.`);
+add('quria','Återlämning registreras inte i kassan',['Felsökning','Cirkulation'],'2026-12-06',
+`Exemplaret piper vid återlämning men står kvar som utlånat på låntagarens konto.
+### Kontrollera
+1. Att kassan är inloggad på rätt filial.
+2. Att exemplaret inte har en spärr, till exempel "Saknas" eller "Under lagning".
+3. Att streckkoden inte är registrerad på två exemplar.
+### Lösning
+Återlämna exemplaret manuellt under Cirkulation > Återlämning. Står det fortfarande kvar, kontakta utveckling med exemplarnumret.`,
+{time:'15:10',note:'Lade till kontroll av dubbla streckkoder',c:[{date:'2026-12-06',t:'Hos Norrby berodde det på att två exemplar fått samma streckkod vid inläsningen.'}],
+ l:[{type:'case',label:'Ärende 88611',url:'https://example.com/arenden/88611'},{type:'art',ref:'Streckkod finns redan vid registrering av exemplar'}],
+ h:[{date:'2026-10-21',time:'11:02',note:'Första versionen',body:`Exemplaret piper vid återlämning men står kvar som utlånat på låntagarens konto.
+### Lösning
+Återlämna exemplaret manuellt under Cirkulation > Återlämning.`},
+ {date:'2026-11-15',time:'09:40',note:'Lade till kontroller',body:`Exemplaret piper vid återlämning men står kvar som utlånat på låntagarens konto.
+### Kontrollera
+1. Att kassan är inloggad på rätt filial.
+2. Att exemplaret inte har en spärr, till exempel "Saknas" eller "Under lagning".
+### Lösning
+Återlämna exemplaret manuellt under Cirkulation > Återlämning.`}]});
+add('quria','Lånetid blir fel för en materialtyp',['Felsökning','Cirkulation'],'2026-12-05',
+`Ett utlån får en annan lånetid än vad biblioteket har bestämt, till exempel 28 dagar i stället för 14 för filmer.
+### Kontrollera
+1. Vilken materialtyp exemplaret har.
+2. Lånereglerna under Administration > Låneregler. Regler på filialnivå går före regler för hela organisationen.
+3. Om låntagarkategorin har en egen regel.
+### Lösning
+Rätta regeln på den nivå där den är fel. Redan gjorda lån ändras inte, men man kan förlänga eller korta dem manuellt.`,{time:'10:25'});
+add('quria','Påminnelser skickas inte ut',['Felsökning','Låntagare'],'2026-12-03',
+`Låntagare får inga påminnelser om att lånetiden går ut.
+### Kontrollera
+1. Att låntagaren har en giltig e-postadress och har valt e-post som kontaktsätt.
+2. Att den nattliga körningen av påminnelser gick igenom (Administration > Schemalagda jobb).
+3. Att e-postservern inte har stoppat utskicket, se loggen för jobbet.
+### Lösning
+Kör jobbet manuellt om det har misslyckats. Om e-postservern stoppat utskicken, eskalera till drift.`,
+{time:'08:50',l:[{type:'art',ref:'Eskalering: när och hur'},{type:'ext',label:'Statussida för Quria',url:'https://example.com/status/quria'}]});
+add('quria','Låntagare kan inte logga in med BankID',['Felsökning','Låntagare','Inloggning'],'2026-11-27',
+`Låntagaren får "Ingen användare hittades" efter att ha legitimerat sig med BankID.
+### Orsak
+Personnumret i låntagarposten saknas eller är registrerat i fel format.
+### Lösning
+1. Sök upp låntagaren med lånekortsnummer.
+2. Kontrollera att personnumret har tolv siffror utan bindestreck.
+3. Spara och be låntagaren försöka igen.`,{time:'14:05'});
+add('quria','Rapporten "Utlån per månad" är tom',['Felsökning','Rapporter'],'2026-11-21',
+`Rapporten visar inga rader trots att det finns utlån under perioden.
+### Kontrollera
+1. Att perioden är vald med både start- och slutdatum.
+2. Att rätt filialer är markerade. Standardvalet är bara den egna filialen.
+3. Att statistikjobbet har körts. Rapporten bygger på data från natten innan.
+### Lösning
+Ändra urvalet. Saknas data för gårdagen, vänta till nästa natt eller kör statistikjobbet manuellt.`,{time:'13:30'});
+add('quria','Beställning fastnar som "Skickad"',['Felsökning','Förvärv'],'2026-11-13',
+`En beställning till leverantören står kvar som "Skickad" och får aldrig någon orderbekräftelse.
+### Kontrollera
+1. Att leverantören har rätt kundnummer i Quria.
+2. Att EDI-kopplingen är aktiv för leverantören.
+3. Loggen för EDI under Förvärv > Meddelanden.
+### Lösning
+Skicka om beställningen. Om felet kvarstår, kontakta leverantören med beställningsnumret.`,
+{time:'11:45',c:[{date:'2026-11-14',t:'Leverantören bytte EDI-adress i november. Kontrollera adressen först.'}]});
+add('quria','Fjärrlånebeställning syns inte hos det långivande biblioteket',['Felsökning','Fjärrlån'],'2026-10-30',
+`Biblioteket har skickat en fjärrlånebeställning, men det långivande biblioteket ser den inte.
+### Kontrollera
+1. Att beställningen har status "Skickad" och inte "Utkast".
+2. Att det långivande biblioteket är valt med rätt biblioteksid.
+### Lösning
+Öppna beställningen, kontrollera biblioteksid och skicka igen.`,{time:'09:15'});
+add('quria','Katalogposten visas inte i webbkatalogen',['Felsökning','Katalog'],'2026-10-12',
+`En ny post är sparad i Quria men syns inte när man söker i webbkatalogen.
+### Kontrollera
+1. Att posten har minst ett exemplar som inte är dolt.
+2. Att posten inte är markerad som "Visas inte för allmänheten".
+3. Att indexeringen har gått klart. Det kan ta upp till 15 minuter.
+### Lösning
+Visa exemplaret eller ta bort markeringen. Syns posten fortfarande inte efter en timme, kontakta utveckling.`,{time:'10:50'});
+add('quria','Skapa en ny filial',['Rutin','Behörighet'],'2026-12-02',
+`### Förberedelser
+- Filialens namn, adress och öppettider.
+- Vilka låneregler som ska gälla.
+### Steg
+1. Gå till Administration > Organisation > Filialer och välj Ny filial.
+2. Fyll i namn, kort kod och adress.
+3. Koppla filialen till rätt låneregler.
+4. Ge personalen behörighet till filialen.
+5. Kontrollera att filialen syns i webbkatalogen.`,{time:'16:20'});
+add('quria','Importera MARC-poster',['Rutin','Katalog','Integration'],'2026-11-24',
+`### Steg
+1. Gå till Katalog > Import.
+2. Välj filen och profilen för leverantören.
+3. Kör först en testimport och läs igenom rapporten.
+4. Kör den riktiga importen.
+### Att tänka på
+Dubbletter matchas på ISBN. Poster utan ISBN läggs alltid in som nya poster.`,
+{time:'10:10',l:[{type:'ext',label:'Leverantörens importprofiler',url:'https://example.com/docs/marc'}]});
+add('quria','Lägga upp en ny låntagarkategori',['Rutin','Låntagare'],'2026-11-08',
+`1. Gå till Administration > Låntagarkategorier och välj Ny kategori.
+2. Ange namn och åldersgräns.
+3. Välj vilka låneregler och avgifter som ska gälla.
+4. Spara och testa med en låntagare i den nya kategorin.`,{time:'15:35'});
+add('quria','Makulera exemplar',['Rutin','Katalog'],'2026-10-25',
+`1. Sök upp exemplaret med streckkoden.
+2. Välj Åtgärder > Makulera.
+3. Ange orsak, till exempel "Sliten" eller "Förlorad".
+4. Om exemplaret är det sista, välj om posten ska döljas i webbkatalogen.`,{time:'09:05'});
+add('quria','Ta emot leverans',['Rutin','Förvärv'],'2026-10-16',
+`1. Gå till Förvärv > Mottagning.
+2. Läs in följesedeln eller sök fram beställningen.
+3. Bocka av de titlar som kommit.
+4. Läs in streckkoder på exemplaren.
+5. Spara. Exemplaren får status "Under behandling" tills de ställs upp.`,{time:'13:55'});
+add('quria','Månadsrapport till kommunen',['Rutin','Rapporter'],'2026-09-30',
+`### Steg
+1. Gå till Rapporter > Statistik.
+2. Välj mallen "Månadsrapport kommun".
+3. Välj förra månaden och alla filialer.
+4. Exportera till Excel och skicka till kontaktpersonen på kommunen.`,{time:'08:40'});
+add('quria','Hur slår man ihop två låntagarposter?',['FAQ','Låntagare'],'2026-11-29',
+`Ja, det går. Gå till den post som ska finnas kvar och välj Åtgärder > Slå ihop. Lån, reservationer och avgifter flyttas över, och den andra posten tas bort.
+### Att tänka på
+Kontrollera att det verkligen är samma person, till exempel med personnummer.`,{time:'11:20'});
+add('quria','Kan en låntagare ha flera lånekort?',['FAQ','Låntagare'],'2026-11-04',
+`Nej. Varje låntagare har ett aktivt lånekort. Ett gammalt kort spärras automatiskt när ett nytt registreras.`,{time:'14:15'});
+add('quria','Hur länge sparas lånehistoriken?',['FAQ','Cirkulation'],'2026-10-20',
+`Lånehistoriken sparas bara om låntagaren själv har valt det på Mina sidor. Annars tas uppgiften om vem som lånat bort när exemplaret lämnas tillbaka.`,{time:'10:30'});
+add('quria','Vilka rapporter kan biblioteket ta fram själv?',['FAQ','Rapporter'],'2026-09-24',
+`Under Rapporter finns färdiga mallar för utlån, besök, förvärv och avgifter. Biblioteket kan själv välja period och filialer.
+### Egna rapporter
+Rapporter som inte finns som mall beställs via supporten. Räkna med ett par veckor.`,{time:'15:00'});
+add('quria','Vem får ändra låneregler?',['FAQ','Behörighet'],'2026-09-11',
+`Bara användare med rollen Systemadministratör. Be bibliotekets kontaktperson om behörighet om det behövs.`,{time:'09:25'});
+add('quria','Streckkod finns redan vid registrering av exemplar',['Känt fel','Katalog'],'2026-11-17',
+`När ett exemplar registreras kan Quria svara att streckkoden redan finns, trots att den inte gör det.
+### Workaround
+Ladda om sidan och läs in streckkoden igen. Rättning planerad till nästa version.`,
+{time:'12:40',l:[{type:'dev',label:'DEV-1440',url:'https://example.com/dev/DEV-1440'}]});
+add('quria','Avgifter avrundas fel på kvittot',['Känt fel','Cirkulation'],'2026-11-02',
+`Summan på kvittot kan skilja en krona mot summan i Quria när flera avgifter betalas samtidigt.
+### Workaround
+Ta betalt för avgifterna en i taget tills felet är rättat.`,
+{time:'16:05',c:[{date:'2026-11-03',t:'Gäller bara kassor med kortterminal.'}],l:[{type:'dev',label:'DEV-1417',url:'https://example.com/dev/DEV-1417'}]});
+add('quria','Export till bibliotekskatalogen tar lång tid',['Känt fel','Integration'],'2026-10-06',
+`Den nattliga exporten tar ibland flera timmar, så ändringar syns först vid lunch dagen efter.
+### Workaround
+Ingen åtgärd behövs hos kunden. Brådskande ändringar kan exporteras manuellt under Katalog > Export.`,
+{time:'08:15',l:[{type:'dev',label:'DEV-1392',url:'https://example.com/dev/DEV-1392'}]});
+add('quria','Sökningen ignorerar å, ä och ö i vissa fält',['Känt fel','Katalog'],'2026-08-28',
+`Sökning på till exempel "Åsa" hittar inte poster där namnet står i fältet för medarbetare.
+### Workaround
+Sök på titel eller ISBN i stället.`,
+{time:'11:00',h:[{date:'2026-08-14',time:'13:20',note:'Första versionen',body:`Sökning på till exempel "Åsa" hittar inte alla poster.`}]});
+add('quria','Kontaktvägar för Quria-ärenden',['Kontakt'],'2026-08-20',
+`### Under kontorstid
+Lägg ärendet i ärendesystemet med kategori Quria. Brådskande ärenden: ring utvecklingsteamets kontaktperson.
+### Utanför kontorstid
+Ring jouren, se Jour och kontaktvägar.`,{time:'10:00',l:[{type:'art',ref:'Jour och kontaktvägar'}]});
 add('support','Eskalering: när och hur',['Rutin','Eskalering'],'2026-12-03',
 `### Prioritet
 - P1, kritisk: tjänsten ligger nere för många. Svar inom 1 timme.
@@ -190,7 +347,7 @@ Standardsupport vardagar 08–17.
 ### Att tänka på
 Har fyra filialer med egna skrivargrupper i NetLoan.`,{l:[{type:'case',label:'Ärende 88377',url:'https://example.com/arenden/88377'}]});
 for(const a of A)for(const v of [a,...a.versions])for(const l of v.links)if(l.type=='art'&&typeof l.ref=='string'){const t=A.find(x=>x.title==l.ref);l.ref=t?t.id:null}
-for(const [t,r] of [['Vilka webbläsare stöds?',{date:'2026-11-12',time:'10:14',note:'Safari-versionerna behöver kontrolleras mot senaste release.'}],['Ändra öppettider som visas på webbplatsen',{date:'2026-12-03',time:'14:20',note:'Menyvalen har bytt namn i senaste versionen.'}],['Lägga till en ny dator i en grupp',{date:'2026-12-07',time:'09:05',note:'Installationen kräver numera en licensnyckel, det saknas i stegen.'}]]){const a=A.find(x=>x.title==t);if(a)a.review=r}
+for(const [t,r] of [['Vilka webbläsare stöds?',{date:'2026-11-12',time:'10:14',note:'Safari-versionerna behöver kontrolleras mot senaste release.'}],['Ändra öppettider som visas på webbplatsen',{date:'2026-12-03',time:'14:20',note:'Menyvalen har bytt namn i senaste versionen.'}],['Lägga till en ny dator i en grupp',{date:'2026-12-07',time:'09:05',note:'Installationen kräver numera en licensnyckel, det saknas i stegen.'}],['Månadsrapport till kommunen',{date:'2026-12-01',time:'10:40',note:'Kommunen vill ha rapporten som CSV från januari.'}],['Ta emot leverans',{date:'2026-11-26',time:'13:05',note:'Mottagningen har flyttat till en ny meny.'}]]){const a=A.find(x=>x.title==t);if(a)a.review=r}
 
 // Ge några artiklar ett tidigare skapandedatum, så att "Nyligt skapat" och "Senast uppdaterat" skiljer sig.
 // Första versionen saknar sista raden, och den nuvarande versionen får en ändringsnotering.
@@ -202,7 +359,11 @@ for(const [t,cr,crt,note] of [
   ['Ändra öppettider som visas på webbplatsen','2026-06-11','11:30','Nya namn på menyvalen'],
   ['Svarsmallar till kunder','2026-09-05','15:00','Ny mall för planerat underhåll'],
   ['Lägga till en ny dator i en grupp','2026-07-08','08:50','Förtydligade steg 3'],
-  ['Introduktion för nya kollegor','2026-08-18','10:15','Uppdaterade checklistan']]){
+  ['Introduktion för nya kollegor','2026-08-18','10:15','Uppdaterade checklistan'],
+  ['Lånetid blir fel för en materialtyp','2026-09-03','09:30','Lade till regler per låntagarkategori'],
+  ['Påminnelser skickas inte ut','2026-10-08','14:00','Lade till kontroll av e-postservern'],
+  ['Skapa en ny filial','2026-08-25','11:10','Lade till steget om webbkatalogen'],
+  ['Låntagare kan inte logga in med BankID','2026-10-02','15:45','Förtydligade formatet för personnummer']]){
   const a=A.find(x=>x.title==t);if(!a||a.versions.length!=1)continue;
   const v=a.versions[0],parts=v.body.split('\n');
   a.versions.unshift({...v,date:cr,time:crt,note:'Skapad',body:parts.length>1?parts.slice(0,-1).join('\n'):v.body,tags:[...v.tags],links:clone(v.links),files:v.files.map(f=>({...f}))});
@@ -215,4 +376,5 @@ let nfid=1;
 export function addF(p,title,text,name,date,time){const f={id:nfid++,p,title,text,name,date,time};F.push(f);return f}
 addF('welib','Hur kopplar man ett nytt lånekort till ett befintligt konto?','Vi får ofta frågan från bibliotekarier, men hittar ingen rutin för det.','Anna','2026-12-07','14:22');
 addF('netloan','Kvitto vid utskrift','Kan låntagaren få ett kvitto på vad utskriften kostade? Vad svarar vi kunden?','','2026-12-05','09:48');
+addF('quria','Massändra lånetid för en materialtyp','Vi behöver ändra lånetiden på många pågående lån samtidigt, går det?','Maria','2026-12-04','11:12');
 addF('welib','Felkoder vid import','En lista över felkoderna i importloggen och vad de betyder.','Jonas','2026-11-29','16:05');
