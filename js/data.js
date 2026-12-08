@@ -4,7 +4,7 @@ export const P={
   welib:{name:'WeLib',c:'var(--welib)',cd:'var(--welib-d)',on:'#fff',d:'Kunskapsbas för supporten av WeLib.'},
   arena:{name:'Arena',c:'var(--arena)',cd:'var(--arena-d)',on:'#1d3a24',d:'Kunskapsbas för supporten av Arena.'},
   bookit:{name:'Book-IT',c:'var(--bookit)',cd:'var(--bookit-d)',on:'#fff',d:'Kunskapsbas för supporten av Book-IT.'},
-  quria:{name:'Quria',c:'var(--blue)',cd:'var(--blue-d)',on:'#fff',d:'Kunskapsbas för supporten av Quria.'}
+  quria:{name:'Quria',c:'var(--quria)',cd:'var(--quria-d)',on:'#fff',d:'Kunskapsbas för supporten av Quria.'}
 };
 export const TYPER=['Felsökning','Rutin','FAQ','Känt fel','Kontakt','Kund'];
 export const SV=(p,o)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${o||''}>${p}</svg>`;

@@ -11,6 +11,7 @@ Sidan publiceras med GitHub Pages och behöver inget byggsteg.
 index.html            HTML-skalet: sidhuvud, huvudyta, dialog och toast
 css/
   base.css            färger (tokens), typsnitt, grundelement, knappar
+                      supportblå #2D95D7 finns sparad som --supportbla (och --supportbla-d)
   components.css      sök, listor, chips, filter, dialoger, länkar, bilagor, editor
   layout.css          sidhuvud, logga, färgband, rutor, produkt- och artikelsida
   features.css        markering för översyn, liknande artiklar, versionshistorik
