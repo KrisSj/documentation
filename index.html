@@ -18,6 +18,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+html{scrollbar-gutter:stable}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -43,8 +44,8 @@ h2{font-size:22px;letter-spacing:-.01em;margin:0 0 12px}
 .search input{width:100%;font-size:18px;padding:16px 18px 16px 52px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
 .search input:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 18%,transparent)}
 .search svg{position:absolute;left:18px;top:50%;translate:0 -50%;width:20px;height:20px;color:var(--mut)}
-.hero{padding:clamp(36px,6vw,72px) 0 18px;display:grid;gap:24px}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,32px);margin-top:12px}
+.below{padding-top:28px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,32px)}
 .tile{display:flex;flex-direction:column;justify-content:space-between;min-height:270px;padding:26px;border-radius:16px;color:var(--on);text-decoration:none;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 92%,#000));transition:transform .15s;text-shadow:var(--ts);border:1px solid color-mix(in srgb,var(--c) 82%,#000)}
 .tile:hover{transform:translateY(-3px)}
 .tile b{font-size:clamp(30px,3.4vw,40px);letter-spacing:-.02em;line-height:1.05}
@@ -66,7 +67,7 @@ h2{font-size:22px;letter-spacing:-.01em;margin:0 0 12px}
 .chip.typ{background:color-mix(in srgb,var(--pd) 12%,var(--bg));border-color:color-mix(in srgb,var(--pd) 30%,var(--bg))}
 .pb{font-size:13px;font-weight:700;color:var(--on);background:var(--c);border:1px solid color-mix(in srgb,var(--c) 80%,#000);padding:2px 9px;border-radius:6px;white-space:nowrap}
 mark{background:color-mix(in srgb,#ffd84d 70%,transparent);color:inherit;border-radius:3px;padding:0 2px}
-.band{background:linear-gradient(180deg,var(--p),color-mix(in srgb,var(--p) 90%,#000));color:var(--on);padding:38px 0 18px;text-shadow:var(--ts);border-bottom:1px solid color-mix(in srgb,var(--p) 82%,#000)}
+.band{background:linear-gradient(180deg,var(--p),color-mix(in srgb,var(--p) 90%,#000));color:var(--on);padding:44px 0 18px;text-shadow:var(--ts);border-bottom:1px solid color-mix(in srgb,var(--p) 82%,#000)}
 .band h1{color:var(--on);margin-bottom:6px}
 .band p{margin:0 0 20px;opacity:.9}
 .band .search input{border-color:color-mix(in srgb,var(--p) 75%,#000);color:#14161a;background:#fff}
@@ -84,6 +85,12 @@ mark{background:color-mix(in srgb,#ffd84d 70%,transparent);color:inherit;border-
 .clear{border:0;background:none;color:var(--pd);cursor:pointer;font-weight:600;padding:8px 4px}
 .hint{color:var(--mut);font-size:14px;line-height:22px;min-height:22px;margin:8px 0 0 4px}
 .band .hint{color:var(--on);opacity:.85}
+.band.plain{background:var(--bg);color:var(--ink);text-shadow:none;border-bottom-color:var(--line)}
+.band.plain h1{color:var(--ink)}
+.band.plain p{color:var(--mut);opacity:1}
+.band.plain .search input{border-color:var(--line);color:var(--ink);background:var(--bg)}
+.band.plain .search input:focus{border-color:var(--p)}
+.band.plain .search svg{color:var(--mut)}
 .empty{padding:40px 10px;text-align:center;color:var(--mut)}
 .art{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:48px;padding-top:32px;padding-bottom:64px}
 .art h1{margin:10px 0 14px}
@@ -255,9 +262,9 @@ function start(){
   setP(null);$('#crumb').innerHTML='';
   const tiles=Object.entries(P).map(([k,p])=>{const l=A.filter(a=>a.p==k).sort(byDate);return `<a class="tile" href="#${k}" style="--c:${p.c};--on:${p.on};--ts:${p.on=='#fff'?'0 1px 2px rgba(0,0,0,.18)':'none'}">
     <b>${p.name}</b><div><div class="n">${l.length}<span>artiklar</span></div><div class="meta">Senast uppdaterad<br><span class="nw">${rel(l[0].date)}</span></div><div class="go">Öppna ${p.name} →</div></div></a>`}).join('');
-  $('#app').innerHTML=`<div class="wrap"><section class="hero"><h1>Supportdokumentation</h1>
-    <div><div class="search">${icon}<input id="gs" type="search" placeholder="Sök i WeLib, Arena och NetLoan" aria-label="Sök i alla produkter" value="${esc(gq)}"></div><p class="hint" id="gh" aria-live="polite"></p></div></section>
-    <div id="gres"></div></div>`;
+  $('#app').innerHTML=`<div class="band plain"><div class="wrap"><h1>Supportdokumentation</h1><p>Sök i alla produkter, eller välj en produkt nedan.</p>
+    <div class="search">${icon}<input id="gs" type="search" placeholder="Sök i WeLib, Arena och NetLoan" aria-label="Sök i alla produkter" value="${esc(gq)}"></div><p class="hint" id="gh" aria-live="polite"></p></div></div>
+    <div class="wrap"><div id="gres" class="below"></div></div>`;
   const draw=()=>{
     const q=eff(gq);$('#gh').textContent=hint(gq);
     if(!q){
@@ -266,7 +273,7 @@ function start(){
     }else{
       const r=A.filter(a=>match(a,q)).sort(byDate);
       const per=Object.keys(P).map(k=>`${P[k].name} ${r.filter(a=>a.p==k).length}`).join(' · ');
-      $('#gres').innerHTML=`<section class="sec" style="padding-top:8px"><div class="bar"><span class="cnt">${r.length} träffar</span><span style="color:var(--mut)">${per}</span></div>
+      $('#gres').innerHTML=`<section class="sec" style="padding-top:0"><div class="bar"><span class="cnt">${r.length} träffar</span><span style="color:var(--mut)">${per}</span></div>
       ${r.length?`<ul class="list">${r.map(a=>resRow(a,q,true)).join('')}</ul>`:`<p class="empty">Inga träffar på "${esc(q)}".</p>`}</section>`;
     }
   };
