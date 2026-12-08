@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokumentation - design A</title>
+<meta name="claude:search" content="Designförslag A (Dokumentträd) för den interna supportdokumentationen: samma innehåll och funktioner som skissen, men med en annan layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: calm internal tool, clean and quiet
+   IDEA a library shelf: four coloured books, each opening into its own card catalogue
+   PICTURE the three full-colour product tiles; inside a product, the search + tag filter + list itself
+   COLOUR white ground, near-black ink; blue #2D95D7 as shared accent; WeLib brown, Arena pale mint (dark text), NetLoan burgundy as product fields, darker shades for small UI
+   TYPE Hanken Grotesk throughout, weights for contrast
+   LAYOUT start: header, search, three tiles in a row (stacked on phone), recent list; product: colour band with search, tags left of list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111316);--ink:light-dark(#14161a,#eceef1);--mut:light-dark(#5d636d,#a2a8b2);--line:light-dark(#e4e6ea,#2a2e35);--soft:light-dark(#f4f5f7,#1a1d22);--welib:#952834;--welib-d:#7f1f2b;--arena:#E7F8E5;--arena-d:#1f7bb8;--netloan:#82563A;--netloan-d:#6e4730;--blue:#2D95D7;--blue-d:#1f7bb8;--p:var(--blue);--pd:var(--blue-d);--on:#fff;--ts:0 1px 2px rgba(0,0,0,.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scrollbar-gutter:stable}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(20px,7vw)}
+header.top{border-bottom:1px solid var(--line);background:var(--bg)}
+.hbar{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:flex-end;line-height:1.5;gap:10px;text-decoration:none;font-weight:700;font-size:18px}
+.logo svg{width:32px;height:34px;overflow:visible}
+.bk{transform-box:fill-box;transform-origin:50% 100%}
+.logo:hover .bk,.logo:focus-visible .bk{animation:hop .5s cubic-bezier(.3,1.6,.5,1) both}
+.logo:hover .bk:nth-child(2),.logo:focus-visible .bk:nth-child(2){animation-delay:.07s}
+.logo:hover .bk:nth-child(3),.logo:focus-visible .bk:nth-child(3){animation-delay:.14s}
+@keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-4px) scaleY(1.03)}65%{transform:translateY(0) scaleY(.97)}100%{transform:none}}
+.band.roll{animation:roll .5s cubic-bezier(.22,.8,.24,1) both}
+@keyframes roll{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.band{position:relative}
+.band.unroll::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,var(--uc),color-mix(in srgb,var(--uc) 90%,#000));animation:unroll .5s cubic-bezier(.22,.8,.24,1) both}
+@keyframes unroll{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(100% 0 0 0)}}
+.back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:var(--on);background:var(--p);border:1px solid color-mix(in srgb,var(--p) 80%,#000);padding:3px 11px;border-radius:6px;text-decoration:none;margin-bottom:14px}
+.back:hover{filter:brightness(1.06)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--pd);flex:none;display:inline-block}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--pd);border-color:var(--pd);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--p) 55%,transparent);outline-offset:2px}
+.user{display:flex;align-items:center;gap:10px;font-weight:600}
+.av{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--mut);border:1px solid var(--line);display:grid;place-items:center;font-size:14px}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:22px;letter-spacing:-.01em;margin:0 0 12px}
+.search{position:relative}
+.search input{width:100%;font-size:18px;padding:16px 18px 16px 52px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.search input:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 18%,transparent)}
+.search svg{position:absolute;left:18px;top:50%;translate:0 -50%;width:20px;height:20px;color:var(--mut)}
+.below{padding-top:28px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.6vw,32px)}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:270px;padding:24px;border-radius:16px;color:var(--on);text-decoration:none;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 92%,#000));transition:transform .15s;text-shadow:var(--ts);border:1px solid color-mix(in srgb,var(--c) 82%,#000)}
+.tile:hover{transform:translateY(-3px)}
+.tile b{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.02em;line-height:1.05}
+.tile .n{font-size:42px;font-weight:700;line-height:1}
+.tile .n span{font-size:18px;font-weight:600;margin-left:4px}
+.tile .meta{opacity:.92;font-size:15px;margin-top:8px;line-height:1.4}
+.nw{white-space:nowrap}
+.tile .go{font-weight:600;font-size:15px;border-top:1px solid color-mix(in srgb,var(--on) 35%,transparent);padding-top:12px;margin-top:16px}
+.sec{padding:36px 0 56px}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list li{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;padding:16px 4px;text-decoration:none}
+.row:hover .tt{text-decoration:underline}
+.tt{font-weight:600;font-size:17px}
+.ex{color:var(--mut);font-size:15px;grid-column:1/-1}
+.when{color:var(--mut);font-size:14px;white-space:nowrap;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.chip.typ{background:color-mix(in srgb,var(--pd) 12%,var(--bg));border-color:color-mix(in srgb,var(--pd) 30%,var(--bg))}
+.pb{font-size:13px;font-weight:700;color:var(--on);background:var(--c);border:1px solid color-mix(in srgb,var(--c) 80%,#000);padding:2px 9px;border-radius:6px;white-space:nowrap}
+mark{background:color-mix(in srgb,#ffd84d 70%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.band{background:linear-gradient(180deg,var(--p),color-mix(in srgb,var(--p) 90%,#000));color:var(--on);padding:44px 0 18px;text-shadow:var(--ts);border-bottom:1px solid color-mix(in srgb,var(--p) 82%,#000)}
+.band h1{color:var(--on);margin-bottom:6px}
+.band p{margin:0 0 20px;opacity:.9}
+.band .search input{border-color:color-mix(in srgb,var(--p) 75%,#000);color:#14161a;background:#fff}
+.band .search svg{color:#5d636d}
+.prod{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px;padding-top:28px;padding-bottom:60px}
+.side h3{font-size:14px;color:var(--mut);margin:0 0 8px;font-weight:600}
+.side .grp{margin-bottom:24px;display:flex;flex-direction:column;gap:4px}
+.tag{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left;min-height:40px}
+.tag:hover{background:var(--soft)}
+.tag.on{background:var(--pd);color:#fff}
+.tag small{opacity:.7;font-variant-numeric:tabular-nums}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.bar .cnt{font-weight:600}
+.bar select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;background:var(--bg)}
+.clear{border:0;background:none;color:var(--pd);cursor:pointer;font-weight:600;padding:8px 4px}
+.rvb{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;background:light-dark(#fff6d6,#2f2810);border:1px solid light-dark(#efd27c,#6b5a1f);color:light-dark(#5c4300,#f3dc95);border-radius:10px;padding:12px 14px;margin:0 0 22px;max-width:68ch}
+.rvb svg{flex:none;margin-top:2px}
+.rvb div{flex:1;min-width:200px}
+.rvb span{color:light-dark(#6b5413,#e6d08a)}
+.rvb .btn{background:var(--bg);color:var(--ink)}
+.rvtag{background:light-dark(#fff1c2,#3d3313)!important;border-color:light-dark(#efd27c,#6b5a1f)!important;color:light-dark(#5c4300,#f3dc95)}
+.user .btn{white-space:nowrap}
+@media(max-width:520px){.user>span:not(.dot):not(.rvn){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.user{gap:8px}}
+.btn.small{min-height:38px;padding:6px 12px;font-size:14px}
+.rvl{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.rvn{background:light-dark(#fff1c2,#3d3313);border:1px solid light-dark(#efd27c,#6b5a1f);color:light-dark(#5c4300,#f3dc95);border-radius:6px;padding:0 7px;font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
+.ck{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;padding:10px 12px;border-radius:10px;background:light-dark(#fff6d6,#2f2810);border:1px solid light-dark(#efd27c,#6b5a1f)}
+.ck input{width:20px;height:20px}
+.sim{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.sim li{border-bottom:1px solid var(--line)}
+.sim a{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 4px;text-decoration:none}
+.sim a:hover .tt{text-decoration:underline}
+.sim .tt{font-size:16px}
+.sim small{color:var(--mut);margin-left:auto;white-space:nowrap;font-size:14px}
+.rvlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rvlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line)}
+.rvlist .t{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rvlist .t a{font-weight:600;font-size:17px;text-decoration:none}.rvlist .t a:hover{text-decoration:underline}
+.rvlist .why{margin:4px 0 0;color:light-dark(#5c4300,#f3dc95)}
+.rvlist .m{color:var(--mut);font-size:14px;margin-top:2px}
+.rvlist .act{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){.rvlist li{grid-template-columns:minmax(0,1fr)}}
+.pf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pfb{display:inline-flex;align-items:baseline;gap:6px;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+.pfb small{font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
+.pfb:not(.all)::before{content:'';align-self:center;width:10px;height:10px;border-radius:50%;background:var(--c);border:1px solid color-mix(in srgb,var(--c) 75%,#000)}
+.pfb:hover:not(:disabled){background:var(--soft)}
+.pfb.on{background:var(--c,var(--ink));color:var(--on,var(--bg));border-color:color-mix(in srgb,var(--c,var(--ink)) 80%,#000)}
+.pfb.all.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pfb.on small{color:inherit;opacity:.8}
+.pfb.on::before{border-color:color-mix(in srgb,var(--on) 60%,transparent)}
+.pfb:disabled{opacity:.45;cursor:default}
+.hint{color:var(--mut);font-size:14px;line-height:22px;min-height:22px;margin:8px 0 0 4px}
+.band .hint{color:var(--on);opacity:.85}
+.band.plain{background:var(--bg);color:var(--ink);text-shadow:none;border-bottom-color:var(--line)}
+.band.plain h1{color:var(--ink)}
+.band.plain p{color:var(--mut);opacity:1}
+.band.plain .search input{border-color:var(--line);color:var(--ink);background:var(--bg)}
+.band.plain .search input:focus{border-color:var(--p)}
+.band.plain .search svg{color:var(--mut)}
+.empty{padding:40px 10px;text-align:center;color:var(--mut)}
+.art{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:48px;padding-top:32px;padding-bottom:64px}
+.art h1{margin:10px 0 14px}
+.am{color:var(--mut);font-size:15px;margin:14px 0 24px}
+.body{max-width:68ch}
+.body h3{font-size:19px;margin:26px 0 8px}
+.body ol,.body ul{padding-left:22px}.body li{margin:4px 0}
+.body code{background:var(--soft);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.box{border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:10px;align-self:start;position:sticky;top:16px}
+.box .btn{width:100%}
+.cm{border-top:1px solid var(--line);margin-top:40px;padding-top:28px;max-width:68ch}
+.c{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;margin-bottom:18px}
+.c .who{font-weight:600}.c .who span{color:var(--mut);font-weight:400;font-size:14px;margin-left:8px}
+.c p{margin:2px 0 0}
+textarea,.f input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);font-size:16px}
+textarea:focus,.f input:focus{border-color:var(--p);outline:none}
+.ov{position:fixed;inset:0;background:rgba(10,12,16,.5);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow:auto;z-index:9}
+.ov.open{display:flex}
+.dlg{background:var(--bg);border-radius:16px;padding:26px;width:min(640px,100%);display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dlg h2{margin:0;padding-right:52px}
+.dlg{position:relative}
+.dx{position:absolute;top:14px;right:14px;display:grid;place-items:center;padding:0;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;z-index:3}
+.dx:hover{background:var(--soft)}
+.f{display:grid;gap:6px}.f label{font-weight:600;font-size:15px}.f small{color:var(--mut)}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mut);text-align:center;padding:20px 0 28px;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:20px;left:50%;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+.dlg.wide{width:min(780px,100%)}
+.sub{margin-top:36px;max-width:68ch}
+.sub h2{font-size:19px}
+.links{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lk{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none}
+a.lk:hover{background:var(--soft)}
+.li{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--lc) 14%,var(--bg));color:var(--lc)}
+.li svg{width:19px;height:19px}
+.lk b{display:block;font-weight:600;overflow-wrap:anywhere}
+.lk small{color:var(--mut);font-size:13px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.th{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);padding:0;cursor:zoom-in;text-align:left}
+.th img{display:block;width:100%;height:100px;object-fit:cover;background:#fff}
+.th span{display:block;font-size:13px;padding:6px 8px;overflow-wrap:anywhere}
+.fr{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;margin-bottom:8px}
+.fr:hover{background:var(--soft)}
+.fr svg{width:20px;height:20px;color:var(--mut);flex:none}
+.fr b{font-weight:600;overflow-wrap:anywhere}.fr small{color:var(--mut);margin-left:auto;white-space:nowrap}
+figure{margin:18px 0}figure img{max-width:100%;border:1px solid var(--line);border-radius:10px;display:block}figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.big{max-width:100%;border-radius:10px;display:block;margin:0 auto;background:#fff}
+.ver{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
+.ver b{color:var(--ink)}
+.lrow{display:grid;grid-template-columns:170px minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center}
+.lrow select,.lrow input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);min-height:44px;font-size:15px}
+.x{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-width:44px;min-height:44px;cursor:pointer;font-size:18px;line-height:1}
+.x:hover{background:var(--soft)}
+.small{min-height:36px;padding:6px 12px;font-size:14px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mut);cursor:pointer}
+.drop.over{border-color:var(--p);background:color-mix(in srgb,var(--p) 8%,var(--bg))}
+.drop u{color:var(--pd);font-weight:600}
+.ef{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ef img{width:52px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#fff}
+.ef .ic{width:52px;height:38px;display:grid;place-items:center;color:var(--mut)}
+.ef .ic svg{width:22px;height:22px}
+.ef span{flex:1;overflow-wrap:anywhere;font-size:15px}
+.hist{display:grid;grid-template-columns:290px minmax(0,1fr);gap:36px;padding-top:32px;padding-bottom:64px}
+.vl{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-self:start}
+.vb{width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;cursor:pointer;display:grid;gap:2px}
+.vb:hover{background:var(--soft)}
+.vb.on{border-color:var(--pd);box-shadow:inset 3px 0 0 var(--pd)}
+.vb b{font-size:15px}.vb small{color:var(--mut);font-size:13px}.vb span{font-size:14px}
+.cur{font-size:12px;font-weight:700;color:#fff;background:var(--pd);border-radius:5px;padding:1px 6px;margin-left:6px}
+.diff{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+.dl{display:grid;grid-template-columns:24px minmax(0,1fr);padding:3px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.dl i{font-style:normal;color:var(--mut);user-select:none}
+.dl.add{background:light-dark(#e6f6ea,#143322)}.dl.add i{color:#1d8a46}
+.dl.del{background:light-dark(#fdeaea,#3a1719);text-decoration:line-through;text-decoration-color:color-mix(in srgb,#c23b3b 50%,transparent)}.dl.del i{color:#c23b3b}
+.dl.same{color:var(--mut)}
+.chg{display:grid;gap:6px;margin:0 0 16px;padding:0;list-style:none;font-size:15px}
+.chg li{padding:8px 12px;border-radius:8px;background:var(--soft)}
+.chg ins{text-decoration:none;color:#1d8a46;font-weight:600}.chg del{color:#c23b3b}
+@media(max-width:860px){.hist{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:640px){.lrow{grid-template-columns:minmax(0,1fr) auto}.lrow select{grid-column:1/-1}.lrow .lu{grid-column:1/-1}}
+@media(max-width:860px){.prod,.art{grid-template-columns:minmax(0,1fr);gap:20px}.side{display:flex;flex-wrap:wrap;gap:6px 14px}.side .grp{flex-direction:row;flex-wrap:wrap;margin:0}.side h3{width:100%;margin:6px 0 0}.tag{border:1px solid var(--line);min-height:38px}.box{position:static}}
+@media(max-width:980px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.tile{min-height:150px;padding:20px}.tile .n{font-size:34px}.row{grid-template-columns:minmax(0,1fr)}.when{text-align:left}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}.logo .bk,.band.roll,.band.unroll::before{animation:none!important}.band.unroll::before{display:none}}
+header.top{border-bottom:3px solid var(--pe);transition:border-color .3s}
+header.top .wrap,.dsw .wrap{max-width:1320px;padding:0 28px}
+.shell{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:280px minmax(0,1fr);min-height:calc(100vh - 104px)}
+.navw{border-right:1px solid var(--line)}
+.navw>summary{display:none}
+.nav{position:sticky;top:0;max-height:100vh;overflow:auto;padding:24px 14px 40px;display:grid;gap:3px;align-content:start}
+.nl{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:18px 12px 6px}
+.ni,.nh{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600;min-height:42px}
+.ni:hover,.nh:hover{background:var(--soft)}
+.ni.on{background:var(--soft)}
+.ni svg{width:18px;height:18px;color:var(--mut)}
+.nh small{margin-left:auto;color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums}
+.sq{width:14px;height:14px;border-radius:4px;background:var(--c);border:1px solid color-mix(in srgb,var(--c) 70%,#000);flex:none;display:inline-block}
+.np.open .nh{background:color-mix(in srgb,var(--c) 16%,var(--bg))}
+.np.open .nh.on{background:var(--c);color:var(--on)}
+.nh.on small{color:inherit;opacity:.85}
+.tree{margin:4px 0 12px 18px;border-left:2px solid color-mix(in srgb,var(--cd) 40%,var(--line));padding-left:8px;display:grid;gap:1px}
+.tg{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:10px 8px 3px}
+.ta{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;text-decoration:none;font-size:15px;line-height:1.35}
+.ta:hover{background:var(--soft)}
+.ta.on{background:color-mix(in srgb,var(--cd) 13%,var(--bg));box-shadow:inset 3px 0 0 var(--cd);font-weight:600}
+.rvd{width:8px;height:8px;border-radius:50%;background:#e0b100;flex:none;margin-left:auto}
+.main{padding:40px clamp(20px,4vw,56px) 64px}
+.hd{margin-bottom:28px}.hd h1{margin:6px 0 8px}
+.lead{color:var(--mut);margin:0 0 20px}
+.eyebrow{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.strips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 40px}
+.strip{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:18px;align-items:center;padding-right:20px;min-height:84px;border:1px solid var(--line);border-radius:12px;text-decoration:none;overflow:hidden}
+.strip .sb{align-self:stretch;background:var(--e)}
+.strip b{display:block;font-size:20px;letter-spacing:-.01em}
+.strip .m{color:var(--mut);font-size:15px}
+.strip .go{font-size:20px;color:var(--mut);transition:translate .15s}
+.strip:hover{background:var(--soft)}.strip:hover .go{translate:4px 0}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.chiprow .tag{border:1px solid var(--line);border-radius:99px;min-height:38px;padding:4px 14px;gap:8px;justify-content:flex-start}
+.chiprow .dv{width:1px;background:var(--line);margin:6px 6px}
+.artA{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:48px}
+.crumb{display:flex;gap:8px;font-size:14px;font-weight:600;color:var(--mut);align-items:center}
+.crumb a{color:var(--ink);text-decoration:none}.crumb a:hover{text-decoration:underline}
+.artA h1{margin:10px 0 10px}
+.artA .am{margin:0 0 14px}
+.artA .chips{margin-bottom:24px}
+.rail{display:grid;gap:22px;align-self:start;position:sticky;top:20px}
+.toc h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0 0 8px}
+.toc a{display:block;padding:5px 0 5px 12px;border-left:2px solid var(--line);text-decoration:none;font-size:15px;color:var(--mut)}
+.toc a:hover{color:var(--ink);border-color:var(--pd)}
+.rail .box{position:static}
+.cn{color:var(--mut);font-size:14px}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.navw{border-right:0;border-bottom:1px solid var(--line)}
+.navw>summary{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;min-height:50px;font-weight:700;cursor:pointer;list-style:none}
+.navw>summary::-webkit-details-marker{display:none}
+.navw>summary span{font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:4px 12px}
+.nav{position:static;max-height:none;padding:0 12px 16px}
+.main{padding-top:28px}.artA{grid-template-columns:minmax(0,1fr)}.rail{position:static}.strips{grid-template-columns:minmax(0,1fr)}}
+
+.dsw{background:#14161a;color:#fff;font-size:14px;color-scheme:dark}
+.dsw .wrap{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;min-height:36px;padding-top:3px;padding-bottom:3px}
+.dsw b{margin-right:6px}
+.dsw .mb{display:none;font-weight:700;margin-right:4px}
+.dsw a{color:inherit;opacity:.78;text-decoration:none;padding:3px 9px;border-radius:6px}
+.dsw a:hover{opacity:1;background:rgba(255,255,255,.12)}
+.dsw a[aria-current]{opacity:1;background:rgba(255,255,255,.2);font-weight:700}
+@media(max-width:700px){.dsw .nm,.dsw b{display:none}.dsw .mb{display:inline}.dsw .wrap{gap:2px 4px}}
+</style>
+</head>
+<body>
+<div class="dsw"><div class="wrap"><b>Designförslag A: Dokumentträd</b><span class="mb">Design:</span><a href="https://krissj.github.io/documentation/">Nuvarande</a> <a href="https://krissj.github.io/documentation/designs/a/" aria-current="page">A<span class="nm">: Dokumentträd</span></a> <a href="https://krissj.github.io/documentation/designs/b/">B<span class="nm">: Kort och sök</span></a> <a href="https://krissj.github.io/documentation/designs/c/">C<span class="nm">: Tre paneler</span></a></div></div>
+<header class="top"><div class="wrap hbar">
+  <a class="logo" href="#start" aria-label="Dokumentation, till startsidan"><svg aria-hidden="true" viewBox="0 0 32 34"><g class="bk"><rect x="2" y="10" width="8" height="22" rx="1.6" fill="#82563A"/><path d="M3.5 14.5h5M3.5 27.5h5" stroke="#E7F8E5" stroke-width="1.4"/></g><g class="bk"><rect x="11.9" y="6.4" width="7.7" height="25.2" rx="1.4" fill="#E7F8E5" stroke="#8fbf8b" stroke-width=".8"/><path d="M13 11h5.5M13 27.5h5.5" stroke="#2D95D7" stroke-width="1.4"/></g><g class="bk"><rect x="21.5" y="13" width="8" height="19" rx="1.6" fill="#952834"/><path d="M23 17h5M23 27.5h5" stroke="#E7F8E5" stroke-width="1.4"/></g></svg>Dokumentation</a>
+  <div class="sp"></div>
+  <div id="auth"></div>
+</div></header>
+<main id="app"></main>
+<p class="note wrap">Skiss med påhittat exempelinnehåll. Ändringar, bilagor och kommentarer sparas inte när sidan laddas om. Nedladdning av bilagor fungerar inte i Claudes förhandsvisning.</p>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const P={
+  welib:{name:'WeLib',c:'var(--welib)',cd:'var(--welib-d)',on:'#fff',d:'Kunskapsbas för supporten av WeLib.'},
+  arena:{name:'Arena',c:'var(--arena)',cd:'var(--arena-d)',on:'#1d3a24',d:'Kunskapsbas för supporten av Arena.'},
+  netloan:{name:'NetLoan',c:'var(--netloan)',cd:'var(--netloan-d)',on:'#fff',d:'Kunskapsbas för supporten av NetLoan.'},
+  support:{name:'Support',c:'var(--blue)',cd:'var(--blue-d)',on:'#fff',d:'Rutiner, kunder och sådant som gäller alla produkter.'}
+};
+const TYPER=['Felsökning','Rutin','FAQ','Känt fel','Kontakt','Kund'];
+const SV=(p,o)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${o||''}>${p}</svg>`;
+const LT={
+  dev:{n:'Utvecklingsärende',c:'#7a4fd0',ph:'t.ex. DEV-1423',i:SV('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>')},
+  case:{n:'Kundärende',c:'#d9822b',ph:'t.ex. Ärende 88412',i:SV('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/>')},
+  art:{n:'Annan artikel',c:'#2D95D7',ph:'Visas som artikelns rubrik',i:SV('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>')},
+  ext:{n:'Extern länk',c:'#3f8f5a',ph:'t.ex. Leverantörens dokumentation',i:SV('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/>')}
+};
+const FI=SV('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>');
+const IMGI=SV('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>');
+
+let nid=1;
+const A=[];
+const clone=x=>JSON.parse(JSON.stringify(x));
+function snap(a,note){a.versions.push({n:a.versions.length+1,date:a.date,time:a.time,note,title:a.title,tags:[...a.tags],body:a.body,links:clone(a.links),files:a.files.map(f=>({...f}))})}
+function add(p,title,tags,date,body,o={}){
+  const a={id:nid++,p,title,tags,date,time:o.time||'10:00',body,comments:o.c||[],links:o.l||[],files:o.f||[],versions:[],review:o.r||null};
+  for(const h of o.h||[])a.versions.push({n:a.versions.length+1,date:h.date,time:h.time,note:h.note,title:h.title||title,tags:h.tags||[...tags],body:h.body,links:clone(h.links||[]),files:(h.files||[]).map(f=>({...f}))});
+  snap(a,o.note||'Skapad');A.push(a);return a;
+}
+const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+const txtUrl=s=>'data:text/plain;charset=utf-8,'+encodeURIComponent(s);
+const bytes=s=>new TextEncoder().encode(s).length;
+const SHOT=`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380" font-family="Arial,sans-serif"><rect width="640" height="380" fill="#f3f4f6"/><rect width="640" height="44" fill="#952834"/><text x="20" y="28" fill="#fff" font-size="16" font-weight="700">WeLib · Administration</text><rect x="20" y="64" width="600" height="296" rx="8" fill="#fff" stroke="#d9dce1"/><text x="44" y="102" font-size="20" font-weight="700" fill="#14161a">Användare: exempel.anvandare</text><text x="44" y="146" font-size="15" fill="#5d636d">E-post</text><text x="200" y="146" font-size="15" fill="#14161a">exempel@bibliotek.example</text><text x="44" y="184" font-size="15" fill="#5d636d">Senaste inloggning</text><text x="200" y="184" font-size="15" fill="#14161a">2026-12-06 08:41</text><text x="44" y="222" font-size="15" fill="#5d636d">Kontostatus</text><rect x="196" y="204" width="74" height="26" rx="13" fill="#fdeaea"/><text x="212" y="222" font-size="14" font-weight="700" fill="#b42318">Låst</text><text x="44" y="260" font-size="15" fill="#5d636d">Misslyckade försök</text><text x="200" y="260" font-size="15" fill="#14161a">5</text><rect x="44" y="292" width="150" height="40" rx="8" fill="#7f1f2b"/><text x="68" y="317" font-size="15" font-weight="700" fill="#fff">Lås upp konto</text><circle cx="119" cy="312" r="46" fill="none" stroke="#e5484d" stroke-width="3"/></svg>`;
+const LOG=`2026-12-06 08:41:02 INFO  auth  login attempt user=exempel.anvandare
+2026-12-06 08:41:03 WARN  auth  invalid credentials (attempt 4/5)
+2026-12-06 08:41:19 WARN  auth  invalid credentials (attempt 5/5)
+2026-12-06 08:41:19 INFO  auth  account locked user=exempel.anvandare reason=max_attempts
+2026-12-06 08:42:40 INFO  auth  login rejected user=exempel.anvandare reason=locked`;
+
+add('welib','Användare kan inte logga in efter lösenordsbyte',['Felsökning','Inloggning'],'2026-12-07',
+`Användaren byter lösenord men får därefter meddelandet "Felaktiga uppgifter".
+### Orsak
+Webbläsaren har kvar en gammal inloggningssession i cache. Efter fem misslyckade försök låses kontot.
+### Lösning
+1. Be användaren logga ut helt och stänga alla flikar.
+2. Rensa cookies för sajten, eller testa i ett privat fönster.
+3. Fungerar det inte: kontrollera att kontot inte är låst i administrationen.
+Så här ser ett låst konto ut:
+[bild: kontostatus-last.png]`,
+{time:'11:05',note:'Lade till skärmbild, loggfil och länkar',
+ c:[{date:'2026-12-08',t:'Gäller även appen. Där räcker det att logga ut och in igen.'}],
+ l:[{type:'dev',label:'DEV-1423',url:'https://example.com/dev/DEV-1423'},{type:'case',label:'Ärende 88412',url:'https://example.com/arenden/88412'},{type:'art',ref:'Skapa nytt administratörskonto'},{type:'ext',label:'Statussida för WeLib',url:'https://example.com/status'}],
+ f:[{id:'f1',name:'kontostatus-last.png',type:'image/svg+xml',size:bytes(SHOT),url:svgUrl(SHOT)},{id:'f2',name:'inloggning-2026-12-06.log',type:'text/plain',size:bytes(LOG),url:txtUrl(LOG)}],
+ h:[{date:'2026-10-14',time:'09:12',note:'Första versionen',body:`Användaren byter lösenord men får därefter meddelandet "Felaktiga uppgifter".
+### Lösning
+1. Be användaren logga ut och in igen.`},
+ {date:'2026-11-20',time:'15:41',note:'Lade till orsak och kontroll av låst konto',body:`Användaren byter lösenord men får därefter meddelandet "Felaktiga uppgifter".
+### Orsak
+Webbläsaren har kvar en gammal inloggningssession i cache.
+### Lösning
+1. Be användaren logga ut helt och stänga alla flikar.
+2. Rensa cookies för sajten, eller testa i ett privat fönster.
+3. Fungerar det inte: kontrollera att kontot inte är låst i administrationen.`,links:[{type:'dev',label:'DEV-1423',url:'https://example.com/dev/DEV-1423'}]}]});
+add('welib','Skapa nytt administratörskonto',['Rutin','Behörighet'],'2026-11-28',
+`Gäller när en kund beställer ett nytt administratörskonto.
+### Steg
+1. Kontrollera att beställaren står som kontaktperson för kunden.
+2. Gå till Administration och välj Användare, sedan Ny användare.
+3. Välj rollen Administratör och spara.
+4. Notera kontot i ärendet och stäng ärendet.`,{time:'14:20'});
+add('welib','Import av fil avbryts utan felmeddelande',['Känt fel','Import'],'2026-11-19',
+`Import av stora filer avbryts tyst efter ett par minuter.
+### Workaround
+- Dela upp filen i delar om högst 5 000 rader.
+- Importera delarna en i taget.
+### Status
+Felrapporterat till utveckling. Rättning planerad till nästa version.`,{l:[{type:'dev',label:'DEV-1388',url:'https://example.com/dev/DEV-1388'}]});
+add('welib','Vilka webbläsare stöds?',['FAQ'],'2026-10-02',
+`De två senaste versionerna av Chrome, Edge, Firefox och Safari stöds. Internet Explorer stöds inte.`);
+add('welib','Kontaktvägar till utveckling och drift',['Kontakt'],'2026-09-14',
+`### Utveckling
+Ärenden skickas via ärendekön för WeLib, med prioritet enligt eskaleringsrutinen.
+### Drift, akuta fel
+Ring jouren. Numret finns i teamets kontaktlista.`,{l:[{type:'art',ref:'Eskalering: när och hur'}]});
+add('arena','Låntagare ser inte sina lån på Mina sidor',['Felsökning','Mina sidor','Inloggning'],'2026-12-06',
+`Låntagaren är inloggad men listan över lån är tom.
+### Kontrollera
+1. Att låntagaren loggat in med rätt kort eller personnummer.
+2. Att lånen syns i biblioteksystemet för samma låntagare.
+3. Att kopplingen mot biblioteksystemet svarar (se statussidan).
+### Lösning
+Om kopplingen ligger nere: eskalera till drift. Annars be låntagaren logga ut och in igen.`,
+{time:'16:02',c:[{date:'2026-12-06',t:'Vi hade samma sak i förra veckan för flera kunder samtidigt. Kolla statussidan först!'}],
+ l:[{type:'case',label:'Ärende 88530',url:'https://example.com/arenden/88530'},{type:'ext',label:'Statussida för Arena',url:'https://example.com/status'}]});
+add('arena','Ändra öppettider som visas på webbplatsen',['Rutin','Innehåll'],'2026-12-01',
+`1. Logga in som redaktör.
+2. Gå till sidan för biblioteket och välj Redigera.
+3. Uppdatera öppettiderna och publicera.
+Ändringen syns direkt, men kan ta upp till 15 minuter att slå igenom i cache.`);
+add('arena','Sökresultat saknar omslagsbilder',['Känt fel','Sök'],'2026-11-22',
+`Vissa titlar visar en grå platshållare i stället för omslag.
+### Workaround
+Ingen åtgärd behövs hos kunden. Bilderna hämtas igen vid nästa natts körning.`,{l:[{type:'dev',label:'DEV-1402',url:'https://example.com/dev/DEV-1402'}]});
+add('arena','Hur reserverar man en titel som är utlånad?',['FAQ','Reservationer'],'2026-11-03',
+`Låntagaren söker fram titeln, väljer Reservera och anger vilket bibliotek boken ska hämtas på. Ett meddelande skickas när boken finns att hämta.`);
+add('arena','Reservation kan inte göras: "Ej tillåtet"',['Felsökning','Reservationer'],'2026-10-18',
+`### Vanliga orsaker
+- Låntagaren har för höga avgifter.
+- Kortet har gått ut.
+- Max antal reservationer är nått.
+### Lösning
+Kontrollera låntagarens status i biblioteksystemet och hänvisa till biblioteket vid avgifter.`);
+add('netloan','Datorn låses inte upp efter bokning',['Felsökning','Bokning'],'2026-12-08',
+`Låntagaren har bokat en dator men inloggningsskärmen godtar inte kortet.
+### Kontrollera
+1. Att bokningen gäller rätt dator och tid.
+2. Att klienten på datorn har kontakt med servern (grön ikon i hörnet).
+### Lösning
+Starta om klienten på datorn. Hjälper inte det, starta om datorn.`,{time:'09:47'});
+add('netloan','Utskrifter fastnar i kön',['Felsökning','Utskrift'],'2026-12-04',
+`Utskriftsjobb blir liggande med status "Väntar".
+### Lösning
+1. Kontrollera att skrivaren är på och har papper.
+2. Rensa kön i administrationen under Utskrifter.
+3. Be låntagaren skriva ut igen.`,
+{time:'13:15',note:'Lade till rensning av kön',c:[{date:'2026-12-05',t:'Om flera bibliotek har problem samtidigt, kontrollera utskriftsservern innan ni rensar köer.'}],
+ l:[{type:'case',label:'Ärende 88377',url:'https://example.com/arenden/88377'}],
+ h:[{date:'2026-11-02',time:'08:30',note:'Första versionen',body:`Utskriftsjobb blir liggande med status "Väntar".
+### Lösning
+1. Kontrollera att skrivaren är på och har papper.
+2. Be låntagaren skriva ut igen.`}]});
+add('netloan','Lägga till en ny dator i en grupp',['Rutin','Installation'],'2026-11-25',
+`1. Installera klienten på datorn.
+2. Gå till administrationen och välj Datorer.
+3. Godkänn den nya datorn och lägg den i rätt grupp.
+4. Testa att boka den.`);
+add('netloan','Maxtid per dag går inte att ändra',['Känt fel','Bokning'],'2026-11-11',
+`Ändringar av maxtid per dag sparas inte för vissa grupper.
+### Workaround
+Ändra värdet på gruppnivå i stället för på enskilda datorer.`,{l:[{type:'dev',label:'DEV-1351',url:'https://example.com/dev/DEV-1351'}]});
+add('netloan','Kan gäster boka utan lånekort?',['FAQ','Bokning'],'2026-10-09',
+`Ja, om biblioteket har aktiverat gästbiljetter. Personalen skriver ut en biljett med kod som gäller en session.`);
+add('support','Eskalering: när och hur',['Rutin','Eskalering'],'2026-12-03',
+`### Prioritet
+- P1, kritisk: tjänsten ligger nere för många. Svar inom 1 timme.
+- P2, hög: viktig funktion fungerar inte och det finns ingen workaround. Svar inom 4 timmar.
+- P3, normal: fel med workaround eller en enskild användare. Svar inom 1 arbetsdag.
+- P4, låg: frågor och önskemål. Svar inom 3 arbetsdagar.
+### Innan du eskalerar
+1. Försök återskapa felet.
+2. Ange version, miljö och hur många som berörs.
+3. Bifoga skärmbilder och loggar.
+4. Berätta för kunden att ärendet lämnats vidare.`,{time:'10:30',l:[{type:'art',ref:'Jour och kontaktvägar'}]});
+add('support','Svarsmallar till kunder',['Rutin','Svarsmallar'],'2026-11-30',
+`### Ärendet är mottaget
+Hej! Tack för att du hör av dig. Vi har tagit emot ditt ärende och återkommer så snart vi vet mer.
+### Vi behöver mer information
+Hej! För att kunna hjälpa dig behöver vi veta vilken webbläsare du använder, vilket felmeddelande som visas och när problemet började.
+### Ärendet är löst
+Hej! Problemet är nu åtgärdat. Hör gärna av dig om något fortfarande inte fungerar.`);
+add('support','Jour och kontaktvägar',['Kontakt','Jour'],'2026-11-26',
+`### Jour vid P1
+Jouren nås dygnet runt på numret i teamets kontaktlista.
+### Utveckling
+Skapa ett utvecklingsärende och länka det från kundärendet.
+### Drift
+Akuta driftfel går via jouren. Övrigt via driftens ärendekö.`);
+add('support','Introduktion för nya kollegor',['Rutin','Introduktion'],'2026-11-14',
+`### Första veckan
+1. Få inloggning till ärendesystemet och dokumentationen.
+2. Läs igenom eskaleringsrutinen och svarsmallarna.
+3. Sitt med en kollega i telefonsupporten en dag per produkt.
+### Bra att veta
+- Varje produkt har en egen del här i dokumentationen.
+- Uppdatera eller kommentera en artikel direkt när något har ändrats.`);
+add('support','Kund: Norrby bibliotek',['Kund','Norrby bibliotek'],'2026-12-02',
+`### Produkter
+- WeLib
+- Arena
+### Avtal
+Utökad support vardagar 07–19.
+### Att tänka på
+Kunden har en egen anpassning av Mina sidor i Arena. Kontrollera den innan felsökning.`,
+{time:'08:55',l:[{type:'case',label:'Ärende 88530',url:'https://example.com/arenden/88530'},{type:'art',ref:'Låntagare ser inte sina lån på Mina sidor'}]});
+add('support','Kund: Sjöstads kommunbibliotek',['Kund','Sjöstad'],'2026-11-18',
+`### Produkter
+- NetLoan
+- Arena
+### Avtal
+Standardsupport vardagar 08–17.
+### Att tänka på
+Har fyra filialer med egna skrivargrupper i NetLoan.`,{l:[{type:'case',label:'Ärende 88377',url:'https://example.com/arenden/88377'}]});
+for(const a of A)for(const v of [a,...a.versions])for(const l of v.links)if(l.type=='art'&&typeof l.ref=='string'){const t=A.find(x=>x.title==l.ref);l.ref=t?t.id:null}
+for(const [t,r] of [['Vilka webbläsare stöds?',{date:'2026-11-12',time:'10:14',note:'Safari-versionerna behöver kontrolleras mot senaste release.'}],['Ändra öppettider som visas på webbplatsen',{date:'2026-12-03',time:'14:20',note:'Menyvalen har bytt namn i senaste versionen.'}],['Lägga till en ny dator i en grupp',{date:'2026-12-07',time:'09:05',note:'Installationen kräver numera en licensnyckel, det saknas i stegen.'}]]){const a=A.find(x=>x.title==t);if(a)a.review=r}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const two=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
+const now=()=>{const d=new Date();return two(d.getHours())+':'+two(d.getMinutes())};
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const fmt=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+const rel=s=>{const n=Math.round((pd(today())-pd(s))/864e5);return n<=0?'idag':n==1?'igår':n<7?'för '+n+' dagar sedan':fmt(s)};
+const kb=n=>n<1024?n+' B':n<1048576?Math.round(n/1024)+' kB':(n/1048576).toFixed(1).replace('.',',')+' MB';
+const plain=b=>b.replace(/^###\s*/gm,'').replace(/^\[bild:[^\]]*\]$/gm,'').replace(/\n+/g,' ');
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+let user=null,st={q:'',tags:[],sort:'date'},gq='',gp='';
+
+const hl=(t,q)=>{t=esc(t);if(!q)return t;const w=q.trim().split(/\s+/).filter(Boolean).map(x=>esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return w.length?t.replace(new RegExp('('+w.join('|')+')','gi'),'<mark>$1</mark>'):t};
+const MIN=3;
+const eff=q=>q.trim().length>=MIN?q:'';
+const hint=q=>{const n=q.trim().length;return n&&n<MIN?`Skriv minst ${MIN} tecken för att söka.`:''};
+const hay=a=>(a.title+' '+a.body+' '+a.tags.join(' ')+' '+a.links.map(l=>l.label||'').join(' ')+' '+a.files.map(f=>f.name).join(' ')).toLowerCase();
+const match=(a,q)=>{if(!q.trim())return true;const h=hay(a);return q.toLowerCase().trim().split(/\s+/).every(w=>h.includes(w))};
+const snip=(a,q)=>{const t=plain(a.body);const w=q.trim().split(/\s+/)[0];let i=w?t.toLowerCase().indexOf(w.toLowerCase()):-1;const s=Math.max(0,i-50);return (s?'… ':'')+t.slice(s,s+150)+(t.length>s+150?' …':'')};
+const chip=t=>`<span class="chip${TYPER.includes(t)?' typ':''}">${esc(t)}</span>`;
+const byDate=(x,y)=>(y.date+y.time).localeCompare(x.date+x.time);
+const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+const byId=id=>A.find(x=>x.id==id);
+
+let lastView='';
+function render(keep){
+  const h=location.hash.slice(1)||'start';
+  const prev=lastView;lastView=h;
+  let m;
+  if(P[h]){if(keep!==true)st={q:'',tags:[],sort:'date'};product(h,prev!==h)}
+  else if((m=h.match(/^artikel-(\d+)$/))&&byId(m[1]))article(byId(m[1]),keep===true);
+  else if((m=h.match(/^historik-(\d+)$/))&&byId(m[1])){if(user)historyView(byId(m[1]));else{history.replaceState(null,'','#artikel-'+m[1]);article(byId(m[1]),keep===true)}}
+  else if(h=='oversyn'){if(user)reviewView(prev!==h);else{history.replaceState(null,'','#start');lastView='start';start(null)}}
+  else start(P[prev]?prev:null);
+  authUI();
+  if(keep!==true&&prev!==h&&!/^artikel-/.test(h))scrollTo(0,0);
+}
+const setP=p=>{const r=document.documentElement.style;r.setProperty('--pe',p?(p=='arena'?'#8fbf8b':P[p].c):'var(--blue)');r.setProperty('--p',p?P[p].c:'var(--blue)');r.setProperty('--pd',p?P[p].cd:'var(--blue-d)');r.setProperty('--on',p?P[p].on:'#fff');r.setProperty('--ts',p&&P[p].on=='#fff'?'0 1px 2px rgba(0,0,0,.18)':'none')};
+const back=k=>`<a class="back" href="#${k}">← ${P[k].name}</a>`;
+
+function resRow(a,q,showP){
+  const extra=[a.files.length?`${a.files.length} bilag${a.files.length==1?'a':'or'}`:'',a.links.length?`${a.links.length} länk${a.links.length==1?'':'ar'}`:''].filter(Boolean).join(' · ');
+  return `<li><a class="row" href="#artikel-${a.id}"><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${showP?`<span class="pb" style="--c:${P[a.p].c};--on:${P[a.p].on}">${P[a.p].name}</span>`:''}<span class="tt">${hl(a.title,q)}</span></span>
+  <span class="when">${rel(a.date)}</span><span class="ex">${hl(snip(a,q),q)}</span><span class="chips">${a.review?'<span class="chip rvtag">Ses över</span>':''}${a.tags.map(chip).join('')}${extra?`<span class="chip" style="background:none;border-color:transparent;color:var(--mut)">${extra}</span>`:''}</span></a></li>`;
+}
+
+function md(b,files){
+  let h='',list=null;
+  const close=()=>{if(list){h+=`</${list}>`;list=null}};
+  for(const raw of b.split('\n')){
+    const l=raw.trim();let m;
+    if(!l){close();continue}
+    if(m=l.match(/^\[bild:\s*(.+?)\]$/)){close();const f=(files||[]).find(x=>x.name==m[1].trim()&&/^image\//.test(x.type));h+=f?`<figure><img src="${esc(f.url)}" alt="${esc(f.name)}"><figcaption>${esc(f.name)}</figcaption></figure>`:`<p style="color:var(--mut)">[Bild saknas: ${esc(m[1])}]</p>`}
+    else if(m=l.match(/^###\s*(.*)/)){close();h+=`<h3>${esc(m[1])}</h3>`}
+    else if(m=l.match(/^\d+\.\s+(.*)/)){if(list!='ol'){close();h+='<ol>';list='ol'}h+=`<li>${esc(m[1])}</li>`}
+    else if(m=l.match(/^[-*]\s+(.*)/)){if(list!='ul'){close();h+='<ul>';list='ul'}h+=`<li>${esc(m[1])}</li>`}
+    else{close();h+=`<p>${esc(l)}</p>`}
+  }
+  close();return h;
+}
+
+function linkHtml(l){
+  const t=LT[l.type]||LT.ext;
+  if(l.type=='art'){const x=byId(l.ref);if(!x)return '';return `<li><a class="lk" href="#artikel-${x.id}" style="--lc:${t.c}"><span class="li">${t.i}</span><span><b>${esc(x.title)}</b><small>${t.n} · ${P[x.p].name}</small></span></a></li>`}
+  const u=safeUrl(l.url);let host='';try{host=u?new URL(u).host:''}catch(e){}
+  const inner=`<span class="li">${t.i}</span><span><b>${esc(l.label||host||'Länk')}</b><small>${t.n}${host?' · '+esc(host):''}</small></span>`;
+  return `<li>${u?`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener" style="--lc:${t.c}">${inner}</a>`:`<div class="lk" style="--lc:${t.c}">${inner}</div>`}</li>`;
+}
+function filesHtml(fs){
+  const im=fs.filter(f=>/^image\//.test(f.type)),ot=fs.filter(f=>!/^image\//.test(f.type));
+  return (im.length?`<div class="thumbs">${im.map(f=>`<button class="th" data-f="${esc(f.id)}"><img src="${esc(f.url)}" alt=""><span>${esc(f.name)}</span></button>`).join('')}</div>`:'')+
+    ot.map(f=>`<a class="fr" href="${esc(f.url)}" download="${esc(f.name)}">${FI}<b>${esc(f.name)}</b><small>${kb(f.size)}</small></a>`).join('');
+}
+
+const rvHtml=a=>a.review?`<div class="rvb" role="note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/></svg><div><b>Behöver ses över</b> · markerad ${rvWhen(a.review)}${a.review.note?`<br><span>${esc(a.review.note)}</span>`:''}</div>${user?'<button class="btn small" id="rvok">Markera som översedd</button>':''}</div>`:'';
+const tagHtml=a=>`<div class="chips">${a.tags.map(t=>`<a href="#${a.p}" data-t="${esc(t)}" class="tl" style="text-decoration:none">${chip(t)}</a>`).join('')}</div>`;
+const extraHtml=a=>`${a.links.length?`<section class="sub"><h2>Relaterat</h2><ul class="links">${a.links.map(linkHtml).join('')}</ul></section>`:''}${a.files.length?`<section class="sub"><h2>Bilagor (${a.files.length})</h2>${filesHtml(a.files)}</section>`:''}`;
+const cntTxt=a=>`${a.comments.length} kommentar${a.comments.length==1?'':'er'} · ${a.files.length} bilag${a.files.length==1?'a':'or'} · ${a.links.length} länk${a.links.length==1?'':'ar'}`;
+const cmHtml=a=>`<section class="cm"><h2>Kommentarer (${a.comments.length})</h2>
+  ${a.comments.map(c=>`<div class="c"><div class="av" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></div><div><div class="who">Kommentar<span>${rel(c.date)}</span></div><p>${esc(c.t)}</p></div></div>`).join('')||'<p style="color:var(--mut)">Inga kommentarer än.</p>'}
+  <div class="f" style="margin-top:12px"><label for="ct">Lägg till information</label><textarea id="ct" rows="3" placeholder="Något som saknas eller har ändrats?"></textarea></div>
+  <div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="btn pri" id="cb">Kommentera</button></div></section>`;
+const rvBtn=a=>`<button class="btn" id="rvm">${a.review?'Ändra markering':'Markera för översyn'}</button>`;
+const verInfo=a=>{const v=a.versions[a.versions.length-1];return `<b>Version ${v.n}</b> · ändrad ${rel(v.date)} ${esc(v.time)}`};
+let onTag=(a,t)=>{st={q:'',tags:[t],sort:'date'};history.pushState(null,'','#'+a.p);render(true)};
+function bindArt(a){
+  document.querySelectorAll('.tl').forEach(l=>l.onclick=e=>{e.preventDefault();onTag(a,l.dataset.t)});
+  document.querySelectorAll('.th').forEach(b=>b.onclick=()=>{const f=a.files.find(x=>x.id==b.dataset.f);if(!f)return;dlg.className='dlg wide';dlg.innerHTML=`<h2 style="overflow-wrap:anywhere">${esc(f.name)}</h2><img class="big" src="${esc(f.url)}" alt="${esc(f.name)}"><div class="acts"><button class="btn" id="bx">Stäng</button></div>`;showD();$('#bx').onclick=closeD});
+  $('#ed').onclick=()=>needLogin(()=>editor(a,a.p));
+  $('#rvm').onclick=()=>needLogin(()=>markReview(a));
+  if($('#rvok'))$('#rvok').onclick=()=>{a.review=null;article(a,true);authUI();toast('Markeringen är borttagen')};
+  $('#cb').onclick=()=>{const t=$('#ct').value.trim();if(!t){$('#ct').focus();return}needLogin(()=>{a.comments.push({date:today(),t});article(a,true);toast('Kommentaren är tillagd')})};
+}
+const typOf=a=>a.tags.find(t=>TYPER.includes(t))||'Övrigt';
+const homeI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>';
+const sortF=s=>s=='az'?(x,y)=>x.title.localeCompare(y.title,'sv'):byDate;
+
+function navHtml(k,aid){
+  return `<nav class="nav" aria-label="Innehåll"><a class="ni${!k?' on':''}" href="#start"${!k?' aria-current="page"':''}>${homeI}Översikt</a><div class="nl">Delar</div>
+  ${Object.entries(P).map(([pk,p])=>{const l=A.filter(a=>a.p==pk);const open=pk==k;let inner='';
+    if(open){const g={};for(const a of [...l].sort(sortF('az')))(g[typOf(a)]??=[]).push(a);
+      inner=`<div class="tree">${[...TYPER,'Övrigt'].filter(t=>g[t]).map(t=>`<div class="tg">${t}</div>${g[t].map(a=>`<a class="ta${a.id==aid?' on':''}" href="#artikel-${a.id}"${a.id==aid?' aria-current="page"':''}><span>${esc(a.title)}</span>${a.review?'<i class="rvd" title="Behöver ses över"></i>':''}</a>`).join('')}`).join('')}</div>`}
+    return `<div class="np${open?' open':''}" style="--c:${p.c};--cd:${p.cd};--on:${p.on}"><a class="nh${open&&!aid?' on':''}" href="#${pk}"><span class="sq"></span>${p.name}<small>${l.length}</small></a>${inner}</div>`}).join('')}</nav>`;
+}
+function shell(k,aid,main){
+  $('#app').innerHTML=`<div class="shell"><details class="navw"${innerWidth>900?' open':''}><summary>${k?P[k].name:'Översikt'} <span>Meny</span></summary>${navHtml(k,aid)}</details><div class="main">${main}</div></div>`;
+}
+function start(from){
+  setP(null);
+  shell(null,null,`<div class="hd"><h1>Supportdokumentation</h1><p class="lead">Sök i alla delar, eller välj en del i menyn.</p><div class="search">${icon}<input id="gs" type="search" placeholder="Sök i WeLib, Arena, NetLoan och Support" aria-label="Sök i alla delar" value="${esc(gq)}"></div><p class="hint" id="gh" aria-live="polite"></p></div><div id="gres"></div>`);
+  const draw=()=>{
+    const q=eff(gq);$('#gh').textContent=hint(gq);
+    if(!q){
+      const strips=Object.entries(P).map(([k,p])=>{const l=A.filter(a=>a.p==k).sort(byDate);return `<a class="strip" href="#${k}" style="--c:${p.c};--e:${k=='arena'?'#8fbf8b':p.c}"><span class="sb"></span><span><b>${p.name}</b><span class="m">${l.length} artiklar · uppdaterad ${l.length?rel(l[0].date):'aldrig'}</span></span><span class="go" aria-hidden="true">→</span></a>`}).join('');
+      $('#gres').innerHTML=`<div class="strips">${strips}</div><section><h2>Senast uppdaterat</h2><ul class="list">${[...A].sort(byDate).slice(0,6).map(a=>resRow(a,'',true)).join('')}</ul></section>`;
+    }else{
+      const r=A.filter(a=>match(a,q)).sort(byDate);const cnt=k=>r.filter(a=>a.p==k).length;if(gp&&!cnt(gp))gp='';
+      const shown=gp?r.filter(a=>a.p==gp):r;
+      $('#gres').innerHTML=`<div class="bar"><span class="cnt">${shown.length} träff${shown.length==1?'':'ar'}${gp?` i ${P[gp].name}`:''}</span></div><div class="pf" role="group" aria-label="Filtrera på del"><button class="pfb all${gp?'':' on'}" data-k="" aria-pressed="${!gp}">Alla <small>${r.length}</small></button>${Object.keys(P).map(k=>`<button class="pfb${gp==k?' on':''}" data-k="${k}" aria-pressed="${gp==k}" style="--c:${P[k].c};--on:${P[k].on}"${cnt(k)?'':' disabled'}>${P[k].name} <small>${cnt(k)}</small></button>`).join('')}</div>
+      ${shown.length?`<ul class="list">${shown.map(a=>resRow(a,q,true)).join('')}</ul>`:`<p class="empty">Inga träffar på "${esc(q)}".</p>`}`;
+      $('#gres').querySelectorAll('.pfb').forEach(b=>b.onclick=()=>{gp=gp==b.dataset.k?'':b.dataset.k;draw()});
+    }
+  };
+  draw();$('#gs').addEventListener('input',e=>{gq=e.target.value;draw()});
+}
+
+function product(k,roll){
+  const p=P[k];setP(k);
+  shell(k,null,`<div class="hd"><div class="eyebrow"><span class="sq" style="--c:${p.c}"></span>Del</div><h1>${p.name}</h1><p class="lead">${p.d}</p>
+    <div class="search">${icon}<input id="ps" type="search" placeholder="Sök i ${p.name}: titel, innehåll eller tagg" aria-label="Sök i ${p.name}" value="${esc(st.q)}"></div><p class="hint" id="ph" aria-live="polite"></p></div>
+    <div class="chiprow" id="side" role="group" aria-label="Filtrera på tagg"></div>
+    <div class="bar"><span class="cnt" id="cnt"></span><button class="clear" id="clr" hidden>Rensa filter</button><span class="sp"></span><select id="sort" aria-label="Sortering"><option value="date">Senast uppdaterad</option><option value="az">A–Ö</option></select><button class="btn pri" id="new">+ Ny artikel</button></div><div id="res"></div>`);
+  $('#sort').value=st.sort;
+  const draw=()=>{
+    const all=A.filter(a=>a.p==k),q=eff(st.q),base=all.filter(a=>match(a,q));
+    const r=base.filter(a=>st.tags.every(t=>a.tags.includes(t))).sort(sortF(st.sort));
+    const tags=[...new Set(all.flatMap(a=>a.tags))];
+    const b=t=>`<button class="tag${st.tags.includes(t)?' on':''}" data-t="${esc(t)}" aria-pressed="${st.tags.includes(t)}"><span>${esc(t)}</span><small>${base.filter(a=>a.tags.includes(t)).length}</small></button>`;
+    $('#side').innerHTML=TYPER.filter(t=>tags.includes(t)).map(b).join('')+'<span class="dv" aria-hidden="true"></span>'+tags.filter(t=>!TYPER.includes(t)).sort((x,y)=>x.localeCompare(y,'sv')).map(b).join('');
+    $('#cnt').textContent=r.length+(r.length==1?' artikel':' artiklar');
+    $('#clr').hidden=!(st.q||st.tags.length);$('#ph').textContent=hint(st.q);
+    $('#res').innerHTML=r.length?`<ul class="list">${r.map(a=>resRow(a,q,false)).join('')}</ul>`:'<p class="empty">Inga artiklar matchar. Prova att ta bort en tagg eller ändra sökningen.</p>';
+    $('#side').querySelectorAll('.tag').forEach(b=>b.onclick=()=>{const t=b.dataset.t;st.tags=st.tags.includes(t)?st.tags.filter(x=>x!=t):[...st.tags,t];draw()});
+  };
+  draw();
+  $('#ps').addEventListener('input',e=>{st.q=e.target.value;draw()});
+  $('#sort').onchange=e=>{st.sort=e.target.value;draw()};
+  $('#clr').onclick=()=>{st.q='';st.tags=[];$('#ps').value='';draw()};
+  $('#new').onclick=()=>needLogin(()=>editor(null,k));
+}
+
+function article(a,keep){
+  const p=P[a.p];setP(a.p);
+  shell(a.p,a.id,`<div class="artA"><article>
+    <div class="crumb"><a href="#${a.p}">${p.name}</a><span aria-hidden="true">/</span><span>${esc(typOf(a))}</span></div>
+    <h1>${esc(a.title)}</h1><div class="am">Senast uppdaterad ${fmt(a.date)}</div>${tagHtml(a)}
+    ${rvHtml(a)}<div class="body">${md(a.body,a.files)}</div>${extraHtml(a)}${simHtml(a)}${cmHtml(a)}</article>
+    <aside class="rail"><nav class="toc" id="toc" aria-label="På den här sidan"></nav><div class="box"><button class="btn pri" id="ed">Redigera artikel</button>${rvBtn(a)}<div class="cn">${cntTxt(a)}</div>${user?`<div class="ver">${verInfo(a)}</div><a class="btn" href="#historik-${a.id}" style="text-align:center;text-decoration:none">Versionshistorik</a>`:''}</div></aside></div>`);
+  const hs=[...document.querySelectorAll('.body h3')];hs.forEach((h,i)=>h.id='del-'+i);
+  $('#toc').innerHTML=hs.length?`<h3>På den här sidan</h3>${hs.map(h=>`<a href="#artikel-${a.id}" data-h="${h.id}">${esc(h.textContent)}</a>`).join('')}`:'';
+  $('#toc').querySelectorAll('a').forEach(l=>l.onclick=e=>{e.preventDefault();document.getElementById(l.dataset.h).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+  bindArt(a);if(!keep)scrollTo(0,0);
+}
+
+function lcs(a,b){
+  const n=a.length,m=b.length,d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  const out=[];let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){out.push(['same',a[i]]);i++;j++}else if(d[i+1][j]>=d[i][j+1])out.push(['del',a[i++]]);else out.push(['add',b[j++]])}
+  while(i<n)out.push(['del',a[i++]]);while(j<m)out.push(['add',b[j++]]);
+  return out;
+}
+const lkKey=l=>l.type=='art'?(byId(l.ref)?.title||'artikel'):(l.label||l.url||'');
+function changes(o,v){
+  const c=[];
+  if(!o)return ['<li>Första versionen av artikeln.</li>'];
+  if(o.title!==v.title)c.push(`<li>Rubrik: <del>${esc(o.title)}</del> → <ins>${esc(v.title)}</ins></li>`);
+  const ta=v.tags.filter(t=>!o.tags.includes(t)),tr=o.tags.filter(t=>!v.tags.includes(t));
+  if(ta.length||tr.length)c.push(`<li>Taggar: ${ta.map(t=>`<ins>+ ${esc(t)}</ins>`).join(' ')} ${tr.map(t=>`<del>${esc(t)}</del>`).join(' ')}</li>`);
+  const ok=o.links.map(l=>l.type+':'+lkKey(l)),vk=v.links.map(l=>l.type+':'+lkKey(l));
+  const la=v.links.filter((l,i)=>!ok.includes(vk[i])),lr=o.links.filter((l,i)=>!vk.includes(ok[i]));
+  if(la.length||lr.length)c.push(`<li>Länkar: ${la.map(l=>`<ins>+ ${esc(lkKey(l))}</ins>`).join(', ')} ${lr.map(l=>`<del>${esc(lkKey(l))}</del>`).join(', ')}</li>`);
+  const on=o.files.map(f=>f.name),vn=v.files.map(f=>f.name);
+  const fa=vn.filter(x=>!on.includes(x)),fr=on.filter(x=>!vn.includes(x));
+  if(fa.length||fr.length)c.push(`<li>Bilagor: ${fa.map(x=>`<ins>+ ${esc(x)}</ins>`).join(', ')} ${fr.map(x=>`<del>${esc(x)}</del>`).join(', ')}</li>`);
+  return c;
+}
+function historyView(a,sel){
+  const p=P[a.p];setP(a.p);
+  const vs=a.versions,cur=vs.length;
+  sel=sel||cur;
+  const v=vs[sel-1],o=vs[sel-2];
+  const d=lcs(o?o.body.split('\n'):[],v.body.split('\n'));
+  const ch=changes(o,v);
+  const nChanged=d.filter(x=>x[0]!='same').length;
+  $('#app').innerHTML=`<div class="wrap hist"><aside><a href="#artikel-${a.id}" class="clear" style="display:inline-block;margin-bottom:10px;text-decoration:none">← Tillbaka till artikeln</a>
+    <h2>Versioner (${cur})</h2><ul class="vl">${[...vs].reverse().map(x=>`<li><button class="vb${x.n==sel?' on':''}" data-n="${x.n}" aria-pressed="${x.n==sel}"><b>Version ${x.n}${x.n==cur?'<span class="cur">Nuvarande</span>':''}</b><small>${rel(x.date)} ${esc(x.time)}</small><span>${esc(x.note||'Ingen notering')}</span></button></li>`).join('')}</ul></aside>
+    <section>${back(a.p)}<h1 style="font-size:clamp(26px,3vw,34px);margin:0 0 6px">${esc(a.title)}</h1>
+    <p class="am" style="margin:0 0 18px">Version ${v.n} · ${fmt(v.date)} ${esc(v.time)}${o?` · jämförs med version ${o.n}`:''}</p>
+    <div class="bar" style="margin-bottom:16px">${v.n<cur?`<button class="btn pri" id="rs">Återställ version ${v.n}</button>`:''}<button class="btn" id="full">Visa hela versionen</button></div>
+    ${ch.length?`<ul class="chg">${ch.join('')}</ul>`:''}
+    <h2 style="font-size:17px">Text${o?` · ${nChanged} ändrade rader`:''}</h2>
+    <div class="diff">${d.map(([t,l])=>`<div class="dl ${t}"><i>${t=='add'?'+':t=='del'?'−':''}</i><span>${esc(l)||' '}</span></div>`).join('')}</div></section></div>`;
+  document.querySelectorAll('.vb').forEach(b=>b.onclick=()=>historyView(a,+b.dataset.n));
+  $('#full').onclick=()=>{dlg.className='dlg wide';dlg.innerHTML=`<h2>Version ${v.n}: ${esc(v.title)}</h2><div class="chips">${v.tags.map(chip).join('')}</div><div class="body">${md(v.body,v.files)}</div>${v.links.length?`<h2 style="font-size:17px">Relaterat</h2><ul class="links">${v.links.map(linkHtml).join('')}</ul>`:''}<div class="acts"><button class="btn" id="bx">Stäng</button></div>`;showD();$('#bx').onclick=closeD};
+  if($('#rs'))$('#rs').onclick=()=>{
+    Object.assign(a,{title:v.title,tags:[...v.tags],body:v.body,links:clone(v.links),files:v.files.map(f=>({...f})),date:today(),time:now()});
+    snap(a,`Återställd från version ${v.n}`);toast(`Version ${v.n} är återställd som version ${a.versions.length}`);historyView(a);
+  };
+}
+
+const ov=$('#ov'),dlg=$('#dlg');
+const closeD=()=>ov.classList.remove('open');
+const showD=()=>{if(!dlg.querySelector('.dx'))dlg.insertAdjacentHTML('afterbegin','<button type="button" class="dx" aria-label="Stäng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>');dlg.querySelector('.dx').onclick=closeD;ov.classList.add('open')};
+ov.addEventListener('click',e=>{if(e.target==ov)closeD()});
+addEventListener('keydown',e=>{if(e.key=='Escape')closeD()});
+
+function needLogin(fn){if(user)fn();else login(fn)}
+function login(after){
+  dlg.className='dlg';
+  dlg.innerHTML=`<h2>Logga in</h2><p style="margin:0;color:var(--mut)">Inloggning krävs för att skriva, kommentera och se versionshistorik.</p>
+  <form id="lf" style="display:grid;gap:14px"><div class="f"><label for="lp">Teamets lösenord</label><input id="lp" type="password" autocomplete="current-password"></div>
+  <div class="acts"><button type="button" class="btn" id="lx">Avbryt</button><button class="btn pri">Logga in</button></div>
+  <small style="color:var(--mut)">Skiss: valfritt lösenord fungerar, inget skickas.</small></form>`;
+  showD();$('#lp').focus();
+  $('#lx').onclick=closeD;
+  $('#lf').onsubmit=e=>{e.preventDefault();user='team';closeD();render(true);toast('Inloggad');after&&after()};
+}
+function rvWhen(r){const d=rel(r.date);return /^(idag|igår)$/.test(d)?d+' '+esc(r.time):d}
+function simHtml(a){
+  const lk=new Set(a.links.filter(l=>l.type=='art').map(l=>l.ref));
+  const sc=A.filter(x=>x.id!=a.id).map(x=>{let n=0;for(const t of x.tags)if(a.tags.includes(t))n+=TYPER.includes(t)?1:2;if(x.p==a.p)n+=1;if(lk.has(x.id))n+=3;return [n,x]}).filter(([n])=>n>=2).sort((u,w)=>w[0]-u[0]||byDate(u[1],w[1])).slice(0,4);
+  if(!sc.length)return '';
+  return `<section class="sub"><h2>Liknande artiklar</h2><ul class="sim">${sc.map(([,x])=>`<li><a href="#artikel-${x.id}"><span class="pb" style="--c:${P[x.p].c};--on:${P[x.p].on}">${P[x.p].name}</span><span class="tt">${esc(x.title)}</span>${x.review?'<span class="chip rvtag">Ses över</span>':''}<small>${rel(x.date)}</small></a></li>`).join('')}</ul></section>`;
+}
+function markReview(a){
+  dlg.className='dlg';
+  dlg.innerHTML=`<h2>${a.review?'Ändra markering':'Markera för översyn'}</h2><p style="margin:0;color:var(--mut)">Artikeln visas på sidan "Att se över" och får en gul markering tills någon har uppdaterat den.</p>
+  <div class="f"><label for="rn">Vad behöver ses över? <span style="font-weight:400;color:var(--mut)">(valfritt)</span></label><textarea id="rn" rows="3" placeholder="t.ex. Menyvalen har bytt namn i senaste versionen">${a.review?esc(a.review.note||''):''}</textarea></div>
+  <div class="acts">${a.review?'<button class="btn" id="rvx" style="margin-right:auto">Ta bort markering</button>':''}<button class="btn" id="rva">Avbryt</button><button class="btn pri" id="rvs">${a.review?'Spara':'Markera'}</button></div>`;
+  showD();$('#rn').focus();
+  $('#rva').onclick=closeD;
+  if($('#rvx'))$('#rvx').onclick=()=>{a.review=null;closeD();article(a,true);authUI();toast('Markeringen är borttagen')};
+  $('#rvs').onclick=()=>{a.review={date:today(),time:now(),note:$('#rn').value.trim()};closeD();article(a,true);authUI();toast('Artikeln är markerad för översyn')};
+}
+let rp='';
+function reviewView(fresh){
+  setP(null);if(fresh)rp='';
+  const all=A.filter(a=>a.review).sort((x,y)=>(x.review.date+x.review.time).localeCompare(y.review.date+y.review.time));
+  const cnt=k=>all.filter(a=>a.p==k).length;
+  if(rp&&!cnt(rp))rp='';
+  const shown=rp?all.filter(a=>a.p==rp):all;
+  $('#app').innerHTML=`<div class="band plain"><div class="wrap"><h1>Att se över</h1><p>Artiklar som någon har markerat som inaktuella. Äldst markerade först.</p></div></div>
+  <div class="wrap below" style="padding-bottom:56px"><div class="bar"><span class="cnt">${shown.length} artikl${shown.length==1?'':'ar'}${rp?` i ${P[rp].name}`:''}</span></div>
+  <div class="pf" role="group" aria-label="Filtrera på del"><button class="pfb all${rp?'':' on'}" data-k="" aria-pressed="${!rp}">Alla <small>${all.length}</small></button>${Object.keys(P).map(k=>`<button class="pfb${rp==k?' on':''}" data-k="${k}" aria-pressed="${rp==k}" style="--c:${P[k].c};--on:${P[k].on}"${cnt(k)?'':' disabled'}>${P[k].name} <small>${cnt(k)}</small></button>`).join('')}</div>
+  ${shown.length?`<ul class="rvlist">${shown.map(a=>`<li><div><div class="t"><span class="pb" style="--c:${P[a.p].c};--on:${P[a.p].on}">${P[a.p].name}</span><a href="#artikel-${a.id}">${esc(a.title)}</a></div>${a.review.note?`<p class="why">${esc(a.review.note)}</p>`:''}<div class="m">Markerad ${rvWhen(a.review)} · senast uppdaterad ${fmt(a.date)}</div></div>
+  <div class="act"><a class="btn small" href="#artikel-${a.id}" style="text-decoration:none;display:inline-flex;align-items:center">Öppna</a><button class="btn small rvdone" data-id="${a.id}">Markera som översedd</button></div></li>`).join('')}</ul>`:'<p class="empty">Inget att se över just nu.</p>'}</div>`;
+  document.querySelectorAll('.pfb').forEach(b=>b.onclick=()=>{rp=rp==b.dataset.k?'':b.dataset.k;reviewView()});
+  document.querySelectorAll('.rvdone').forEach(b=>b.onclick=()=>{const a=byId(b.dataset.id);if(a)a.review=null;reviewView();authUI();toast('Markeringen är borttagen')});
+}
+function authUI(){
+  $('#auth').innerHTML=user?`<div class="user"><a class="btn rvl" href="#oversyn">Att se över <span class="rvn">${A.filter(a=>a.review).length}</span></a><span class="dot" style="background:#1fae6b"></span><span>Inloggad</span><button class="btn" id="lo">Logga ut</button></div>`:`<button class="btn" id="li">Logga in</button>`;
+  if(user)$('#lo').onclick=()=>{user=null;closeD();render(true);toast('Utloggad')};else $('#li').onclick=()=>login();
+}
+
+const MAXF=5*1048576;
+function editor(a,k){
+  const tags=[...new Set(A.filter(x=>x.p==k).flatMap(x=>x.tags))];
+  let ls=a?clone(a.links):[],fs=a?a.files.map(f=>({...f})):[];
+  dlg.className='dlg wide';
+  dlg.innerHTML=`<h2>${a?'Redigera artikel':'Ny artikel i '+P[k].name}</h2>
+  <div class="f"><label for="et">Rubrik</label><input id="et" value="${a?esc(a.title):''}" placeholder="Beskriv problemet som man söker på det"></div>
+  <div class="f"><label for="eg">Taggar</label><input id="eg" list="tl" value="${a?esc(a.tags.join(', ')):''}" placeholder="Felsökning, Inloggning"><datalist id="tl">${tags.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+  <small>Separera med komma. Befintliga: ${tags.map(esc).join(', ')}</small></div>
+  <div class="f"><label for="eb">Innehåll</label><textarea id="eb" rows="10">${a?esc(a.body):'Kort beskrivning av problemet.\n### Lösning\n1. Första steget\n2. Andra steget'}</textarea>
+  <small>### ger en underrubrik, 1. en numrerad lista, - en punktlista. Klistra in en bild direkt i texten med Ctrl+V.</small></div>
+  <div class="f"><label>Bilder och bilagor</label><label class="drop" id="dz"><input type="file" id="fi" multiple hidden>Dra filer hit eller <u>välj filer</u><br><small>Högst 5 MB per fil i skissen</small></label><div id="fl"></div></div>
+  <div class="f"><label>Relaterade länkar</label><div id="ll" style="display:grid;gap:8px"></div><div><button type="button" class="btn small" id="la">+ Lägg till länk</button></div></div>
+  ${a&&a.review?`<label class="ck"><input type="checkbox" id="rc" checked> Artikeln är översedd, ta bort markeringen "Behöver ses över"</label>`:''}
+  <div class="f"><label for="en">Vad ändrades? <span style="font-weight:400;color:var(--mut)">(valfritt, syns i versionshistoriken)</span></label><input id="en" placeholder="t.ex. Lade till steg för låst konto"></div>
+  <div class="acts"><button class="btn" id="ex">Avbryt</button><button class="btn pri" id="es">Spara</button></div>`;
+  showD();$('#et').focus();
+  const arts=A.filter(x=>!a||x.id!=a.id).sort((x,y)=>(x.p+x.title).localeCompare(y.p+y.title,'sv'));
+  const readLinks=()=>{ls=[...document.querySelectorAll('.lrow')].map((r,i)=>{
+    const type=r.querySelector('.lt').value,u=r.querySelector('.lu'),old=ls[i]||{};
+    const isSel=u&&u.tagName=='SELECT';
+    const label=r.querySelector('.lb')?r.querySelector('.lb').value.trim():(old.label||'');
+    const url=u&&!isSel?u.value.trim():(old.url||'');
+    const ref=isSel?(+u.value||null):(old.ref||null);
+    return type=='art'?{type,ref,label,url}:{type,label,url,ref};
+  })};
+  const drawLinks=()=>{
+    $('#ll').innerHTML=ls.map((l,i)=>`<div class="lrow" data-i="${i}"><select class="lt" aria-label="Typ av länk">${Object.entries(LT).map(([t,x])=>`<option value="${t}"${l.type==t?' selected':''}>${x.n}</option>`).join('')}</select>
+      ${l.type=='art'?`<select class="lu" aria-label="Artikel" style="grid-column:span 2"><option value="">Välj artikel…</option>${arts.map(x=>`<option value="${x.id}"${l.ref==x.id?' selected':''}>${P[x.p].name}: ${esc(x.title)}</option>`).join('')}</select>`
+      :`<input class="lb" aria-label="Etikett" placeholder="${esc(LT[l.type].ph)}" value="${esc(l.label||'')}"><input class="lu" type="url" aria-label="Adress" placeholder="https://…" value="${esc(l.url||'')}">`}
+      <button type="button" class="x" aria-label="Ta bort länk">×</button></div>`).join('')||'<small style="color:var(--mut)">Inga länkar än.</small>';
+    document.querySelectorAll('.lrow .lt').forEach(s=>s.onchange=()=>{readLinks();drawLinks()});
+    document.querySelectorAll('.lrow .x').forEach(b=>b.onclick=()=>{readLinks();ls.splice(+b.closest('.lrow').dataset.i,1);drawLinks()});
+  };
+  const insertAt=t=>{const ta=$('#eb'),s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??s;const pre=ta.value.slice(0,s),post=ta.value.slice(e);const ins=(pre&&!pre.endsWith('\n')?'\n':'')+t+'\n';ta.value=pre+ins+post;ta.focus();ta.selectionStart=ta.selectionEnd=pre.length+ins.length};
+  const uniq=n=>{if(!fs.some(f=>f.name==n))return n;const m=n.match(/^(.*?)(\.[^.]*)?$/);let i=2;while(fs.some(f=>f.name==`${m[1]} (${i})${m[2]||''}`))i++;return `${m[1]} (${i})${m[2]||''}`};
+  const drawFiles=()=>{
+    $('#fl').innerHTML=fs.map((f,i)=>`<div class="ef">${/^image\//.test(f.type)?`<img src="${esc(f.url)}" alt="">`:`<span class="ic">${FI}</span>`}<span>${esc(f.name)} <small style="color:var(--mut)">${kb(f.size)}</small></span>
+      ${/^image\//.test(f.type)?`<button type="button" class="btn small ins" data-i="${i}">Infoga i texten</button>`:''}<button type="button" class="x rm" data-i="${i}" aria-label="Ta bort ${esc(f.name)}">×</button></div>`).join('');
+    document.querySelectorAll('#fl .ins').forEach(b=>b.onclick=()=>insertAt(`[bild: ${fs[+b.dataset.i].name}]`));
+    document.querySelectorAll('#fl .rm').forEach(b=>b.onclick=()=>{fs.splice(+b.dataset.i,1);drawFiles()});
+  };
+  const addFiles=(list,insert)=>{for(const file of list){
+    if(file.size>MAXF){toast(`${file.name} är större än 5 MB`);continue}
+    const r=new FileReader();r.onload=()=>{const name=uniq(file.name||'inklistrad-bild.png');fs.push({id:'f'+Date.now()+Math.random().toString(36).slice(2,6),name,type:file.type||'application/octet-stream',size:file.size,url:r.result});drawFiles();if(insert&&/^image\//.test(file.type))insertAt(`[bild: ${name}]`)};r.readAsDataURL(file)}};
+  $('#fi').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+  const dz=$('#dz');
+  dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
+  dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');addFiles([...e.dataTransfer.files])};
+  $('#eb').addEventListener('paste',e=>{const im=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(im.length){e.preventDefault();addFiles(im,true)}});
+  $('#la').onclick=()=>{readLinks();ls.push({type:'dev',label:'',url:''});drawLinks();const r=document.querySelectorAll('.lrow');r[r.length-1]?.querySelector('.lb,.lu')?.focus()};
+  drawLinks();drawFiles();
+  $('#ex').onclick=closeD;
+  $('#es').onclick=()=>{
+    const t=$('#et').value.trim();if(!t){$('#et').focus();return}
+    readLinks();
+    const links=ls.filter(l=>l.type=='art'?l.ref:(l.label||l.url));
+    const tg=[...new Set($('#eg').value.split(',').map(x=>x.trim()).filter(Boolean))];
+    const note=$('#en').value.trim();
+    const clearRv=a&&a.review&&$('#rc')&&$('#rc').checked;
+    const body=$('#eb').value.replace(/\s+$/,'');
+    if(a){Object.assign(a,{title:t,tags:tg,body,links,files:fs,date:today(),time:now()});snap(a,note||'Ändrad');if(clearRv)a.review=null}
+    else{a=add(k,t,tg,today(),body,{time:now(),l:links,f:fs,note:note||'Skapad'})}
+    closeD();toast(`Sparad som version ${a.versions.length}`);
+    if(location.hash=='#artikel-'+a.id)render(true);else location.hash='artikel-'+a.id;
+  };
+}
+
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+
+addEventListener('hashchange',()=>render());
+render();
+
+}
+</script>
+</body>
+</html>
