@@ -224,6 +224,14 @@ figure{margin:18px 0}figure img{max-width:100%;border:1px solid var(--line);bord
 @media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.tile{min-height:150px;padding:20px}.tile .n{font-size:34px}.row{grid-template-columns:minmax(0,1fr)}.when{text-align:left}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}.logo .bk,.band.roll,.band.unroll::before{animation:none!important}.band.unroll::before{display:none}}
+.duck{position:fixed;left:0;bottom:14px;width:120px;height:110px;z-index:8;pointer-events:none;transform:translateX(-140px)}
+.dk-b{position:absolute;inset:0;transform-origin:50% 100%}
+.duck svg{position:absolute;inset:0;width:120px;height:110px;overflow:visible}
+.dk-front{opacity:0}
+.duck .lg{transform-box:fill-box;transform-origin:50% 0}
+.duck .dk-head{transform-box:fill-box;transform-origin:50% 95%}
+.duck .dk-eyes{transform-box:fill-box;transform-origin:50% 50%}
+.dk-q{position:absolute;top:-30px;right:-8px;width:38px;height:38px;border-radius:50% 50% 50% 8px;background:#fff;color:#14161a;border:2.5px solid #3a2a12;display:grid;place-items:center;font:800 24px/1 "Hanken Grotesk",system-ui,sans-serif;opacity:0;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 </style>
 </head>
 <body>
@@ -766,6 +774,53 @@ function editor(a,k){
 
 let tt;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+
+const DUCK=`<div class="dk-b"><svg class="dk-side" viewBox="0 0 120 110"><g class="lg"><path d="M50 90v13h9" stroke="#f08a24" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><g class="lg"><path d="M64 90v13h9" stroke="#f08a24" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+<path d="M26 66 8 50l24 7z" fill="#ffd23f" stroke="#3a2a12" stroke-width="3" stroke-linejoin="round"/><ellipse cx="56" cy="74" rx="36" ry="21" fill="#ffd23f" stroke="#3a2a12" stroke-width="3"/>
+<circle cx="84" cy="42" r="19" fill="#ffd23f" stroke="#3a2a12" stroke-width="3"/><ellipse cx="80" cy="59" rx="11" ry="7" fill="#ffd23f"/>
+<path d="M40 70q16-9 30 2-12 14-30 6z" fill="#f5bf22" stroke="#3a2a12" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M100 39q14 0 16 6-6 5-16 4z" fill="#f08a24" stroke="#3a2a12" stroke-width="2.5" stroke-linejoin="round"/><circle cx="90" cy="37" r="3.3" fill="#14161a"/><circle cx="91" cy="36" r="1" fill="#fff"/></svg>
+<svg class="dk-front" viewBox="0 0 120 110"><ellipse cx="46" cy="101" rx="11" ry="5" fill="#f08a24" stroke="#3a2a12" stroke-width="2.5"/><ellipse cx="74" cy="101" rx="11" ry="5" fill="#f08a24" stroke="#3a2a12" stroke-width="2.5"/>
+<ellipse cx="60" cy="76" rx="34" ry="23" fill="#ffd23f" stroke="#3a2a12" stroke-width="3"/><path d="M30 68q-8 10 2 20M90 68q8 10-2 20" fill="none" stroke="#3a2a12" stroke-width="2.5" stroke-linecap="round"/>
+<g class="dk-head"><path d="M57 15q2-9 7-3" fill="none" stroke="#3a2a12" stroke-width="2.5" stroke-linecap="round"/><circle cx="60" cy="38" r="24" fill="#ffd23f" stroke="#3a2a12" stroke-width="3"/>
+<g class="dk-eyes"><circle cx="50" cy="33" r="7" fill="#fff" stroke="#3a2a12" stroke-width="2"/><circle cx="70" cy="33" r="7" fill="#fff" stroke="#3a2a12" stroke-width="2"/><circle cx="51" cy="34" r="3.4" fill="#14161a"/><circle cx="69" cy="34" r="3.4" fill="#14161a"/><circle cx="52" cy="33" r="1" fill="#fff"/><circle cx="70" cy="33" r="1" fill="#fff"/></g>
+<path d="M44 24q5-2 10-1M66 19q5-5 11 0" fill="none" stroke="#3a2a12" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="60" cy="47" rx="10" ry="5" fill="#f08a24" stroke="#3a2a12" stroke-width="2.5"/><path d="M52 47h16" stroke="#3a2a12" stroke-width="1.6"/></g></svg><div class="dk-q">?</div></div>`;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let duckOn=false;
+document.addEventListener('input',e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!='search')return;const hit=/(^|\s)anka(\s|$)/i.test(t.value.trim()),was=t.dataset.dk=='1';t.dataset.dk=hit?'1':'';if(hit&&!was&&!duckOn)duck()});
+async function duck(){
+  duckOn=true;const d=document.createElement('div');d.className='duck';d.setAttribute('aria-hidden','true');d.innerHTML=DUCK;document.body.append(d);
+  const q=s=>d.querySelector(s),side=q('.dk-side'),front=q('.dk-front'),qm=q('.dk-q'),bob=q('.dk-b'),head=q('.dk-head'),eyes=q('.dk-eyes');
+  const W=innerWidth,mid=Math.max(10,Math.round(W*.4-60)),F={fill:'forwards'};
+  const stare=async()=>{
+    qm.animate([{opacity:0,transform:'scale(.3) translateY(10px)'},{opacity:1,transform:'scale(1.15)',offset:.6},{opacity:1,transform:'none'}],{duration:380,delay:150,...F});
+    head.animate([{transform:'none'},{transform:'rotate(-14deg)',offset:.18},{transform:'rotate(-14deg)',offset:.55},{transform:'rotate(11deg)',offset:.7},{transform:'rotate(11deg)'}],{duration:1750,easing:'ease-in-out',...F});
+    eyes.animate([{transform:'none'},{transform:'scaleY(.1)'},{transform:'none'}],{duration:200,delay:850});
+    await wait(1750);qm.animate([{opacity:1},{opacity:0}],{duration:200,...F});
+  };
+  try{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+      d.style.transform=`translateX(${mid}px)`;side.style.opacity=0;front.style.opacity=1;
+      await d.animate([{opacity:0},{opacity:1}],{duration:300,...F}).finished;
+      qm.style.opacity=1;await wait(2000);
+      await d.animate([{opacity:1},{opacity:0}],{duration:300,...F}).finished;
+    }else{
+      const sp=W<700?.25:.33;
+      const walk=()=>bob.animate([{transform:'translateY(0) rotate(-5deg)'},{transform:'translateY(-5px) rotate(0)'},{transform:'translateY(0) rotate(5deg)'},{transform:'translateY(-5px) rotate(0)'},{transform:'translateY(0) rotate(-5deg)'}],{duration:560,iterations:Infinity});
+      const legs=[...d.querySelectorAll('.lg')].map((l,i)=>l.animate([{transform:'rotate(-24deg)'},{transform:'rotate(24deg)'},{transform:'rotate(-24deg)'}],{duration:560,iterations:Infinity,delay:-i*280}));
+      let w=walk();
+      await d.animate([{transform:'translateX(-140px)'},{transform:`translateX(${mid}px)`}],{duration:(mid+140)/sp,...F}).finished;
+      w.cancel();legs.forEach(a=>a.pause());
+      side.animate([{opacity:1},{opacity:0}],{duration:180,...F});
+      front.animate([{opacity:0,transform:'scaleX(.5)'},{opacity:1,transform:'none'}],{duration:220,...F});
+      await wait(250);await stare();
+      front.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scaleX(.5)'}],{duration:200,...F});
+      side.animate([{opacity:0},{opacity:1}],{duration:200,...F});
+      w=walk();legs.forEach(a=>a.play());
+      await d.animate([{transform:`translateX(${mid}px)`},{transform:`translateX(${W+20}px)`}],{duration:(W+20-mid)/sp,...F}).finished;
+    }
+  }finally{d.remove();duckOn=false}
+}
 
 addEventListener('hashchange',()=>render());
 render();
