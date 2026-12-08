@@ -79,5 +79,3 @@ addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()=='k'){e.preventDefault();open?close(true):openPalette()}
   else if(e.key=='/'&&!typing&&!open&&!e.ctrlKey&&!e.metaKey){e.preventDefault();openPalette()}
 });
-const kb=document.getElementById('kbtn');
-if(kb){kb.querySelector('kbd').textContent=mac?'⌘K':'Ctrl K';kb.addEventListener('click',()=>openPalette())}
