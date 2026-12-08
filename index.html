@@ -93,6 +93,15 @@ mark{background:color-mix(in srgb,#ffd84d 70%,transparent);color:inherit;border-
 .bar .cnt{font-weight:600}
 .bar select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;background:var(--bg)}
 .clear{border:0;background:none;color:var(--pd);cursor:pointer;font-weight:600;padding:8px 4px}
+.pf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pfb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+.pfb small{font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
+.pfb:not(.all)::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c);border:1px solid color-mix(in srgb,var(--c) 75%,#000)}
+.pfb:hover:not(:disabled){background:var(--soft)}
+.pfb.on{background:var(--c,var(--ink));color:var(--on,var(--bg));border-color:color-mix(in srgb,var(--c,var(--ink)) 80%,#000)}
+.pfb.on small{color:inherit;opacity:.8}
+.pfb.on::before{border-color:color-mix(in srgb,var(--on) 60%,transparent)}
+.pfb:disabled{opacity:.45;cursor:default}
 .hint{color:var(--mut);font-size:14px;line-height:22px;min-height:22px;margin:8px 0 0 4px}
 .band .hint{color:var(--on);opacity:.85}
 .band.plain{background:var(--bg);color:var(--ink);text-shadow:none;border-bottom-color:var(--line)}
@@ -403,7 +412,7 @@ const rel=s=>{const n=Math.round((pd(today())-pd(s))/864e5);return n<=0?'idag':n
 const kb=n=>n<1024?n+' B':n<1048576?Math.round(n/1024)+' kB':(n/1048576).toFixed(1).replace('.',',')+' MB';
 const plain=b=>b.replace(/^###\s*/gm,'').replace(/^\[bild:[^\]]*\]$/gm,'').replace(/\n+/g,' ');
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
-let user=null,st={q:'',tags:[],sort:'date'},gq='';
+let user=null,st={q:'',tags:[],sort:'date'},gq='',gp='';
 
 const hl=(t,q)=>{t=esc(t);if(!q)return t;const w=q.trim().split(/\s+/).filter(Boolean).map(x=>esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return w.length?t.replace(new RegExp('('+w.join('|')+')','gi'),'<mark>$1</mark>'):t};
 const MIN=3;
@@ -446,9 +455,13 @@ function start(from){
       $('#gres').innerHTML=`<div class="tiles">${tiles}</div><section class="sec"><h2>Senast uppdaterat</h2><ul class="list">${rec.map(a=>resRow(a,'',true)).join('')}</ul></section>`;
     }else{
       const r=A.filter(a=>match(a,q)).sort(byDate);
-      const per=Object.keys(P).map(k=>`${P[k].name} ${r.filter(a=>a.p==k).length}`).join(' · ');
-      $('#gres').innerHTML=`<section class="sec" style="padding-top:0"><div class="bar"><span class="cnt">${r.length} träffar</span><span style="color:var(--mut)">${per}</span></div>
-      ${r.length?`<ul class="list">${r.map(a=>resRow(a,q,true)).join('')}</ul>`:`<p class="empty">Inga träffar på "${esc(q)}".</p>`}</section>`;
+      const cnt=k=>r.filter(a=>a.p==k).length;
+      if(gp&&!cnt(gp))gp='';
+      const shown=gp?r.filter(a=>a.p==gp):r;
+      const pf=`<div class="pf" role="group" aria-label="Filtrera på del"><button class="pfb all${gp?'':' on'}" data-k="" aria-pressed="${!gp}">Alla <small>${r.length}</small></button>${Object.keys(P).map(k=>`<button class="pfb${gp==k?' on':''}" data-k="${k}" aria-pressed="${gp==k}" style="--c:${P[k].c};--on:${P[k].on}"${cnt(k)?'':' disabled'}>${P[k].name} <small>${cnt(k)}</small></button>`).join('')}</div>`;
+      $('#gres').innerHTML=`<section class="sec" style="padding-top:0"><div class="bar"><span class="cnt">${shown.length} träff${shown.length==1?'':'ar'}${gp?` i ${P[gp].name}`:''}</span></div>${pf}
+      ${shown.length?`<ul class="list">${shown.map(a=>resRow(a,q,true)).join('')}</ul>`:`<p class="empty">Inga träffar på "${esc(q)}".</p>`}</section>`;
+      $('#gres').querySelectorAll('.pfb').forEach(b=>b.onclick=()=>{gp=gp==b.dataset.k?'':b.dataset.k;draw()});
     }
   };
   draw();
