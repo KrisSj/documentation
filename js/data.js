@@ -3,9 +3,8 @@
 export const P={
   welib:{name:'WeLib',c:'var(--welib)',cd:'var(--welib-d)',on:'#fff',d:'Kunskapsbas för supporten av WeLib.'},
   arena:{name:'Arena',c:'var(--arena)',cd:'var(--arena-d)',on:'#1d3a24',d:'Kunskapsbas för supporten av Arena.'},
-  netloan:{name:'NetLoan',c:'var(--netloan)',cd:'var(--netloan-d)',on:'#fff',d:'Kunskapsbas för supporten av NetLoan.'},
-  quria:{name:'Quria',c:'var(--quria)',cd:'var(--quria-d)',on:'#fff',d:'Kunskapsbas för supporten av Quria.'},
-  support:{name:'Support',c:'var(--blue)',cd:'var(--blue-d)',on:'#fff',d:'Rutiner, kunder och sådant som gäller alla produkter.'}
+  bookit:{name:'Book-IT',c:'var(--bookit)',cd:'var(--bookit-d)',on:'#fff',d:'Kunskapsbas för supporten av Book-IT.'},
+  quria:{name:'Quria',c:'var(--blue)',cd:'var(--blue-d)',on:'#fff',d:'Kunskapsbas för supporten av Quria.'}
 };
 export const TYPER=['Felsökning','Rutin','FAQ','Känt fel','Kontakt','Kund'];
 export const SV=(p,o)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${o||''}>${p}</svg>`;
@@ -81,7 +80,7 @@ add('welib','Kontaktvägar till utveckling och drift',['Kontakt'],'2026-09-14',
 `### Utveckling
 Ärenden skickas via ärendekön för WeLib, med prioritet enligt eskaleringsrutinen.
 ### Drift, akuta fel
-Ring jouren. Numret finns i teamets kontaktlista.`,{l:[{type:'art',ref:'Eskalering: när och hur'}]});
+Ring jouren. Numret finns i teamets kontaktlista.`);
 add('arena','Låntagare ser inte sina lån på Mina sidor',['Felsökning','Mina sidor','Inloggning'],'2026-12-06',
 `Låntagaren är inloggad men listan över lån är tom.
 ### Kontrollera
@@ -110,36 +109,62 @@ add('arena','Reservation kan inte göras: "Ej tillåtet"',['Felsökning','Reserv
 - Max antal reservationer är nått.
 ### Lösning
 Kontrollera låntagarens status i biblioteksystemet och hänvisa till biblioteket vid avgifter.`);
-add('netloan','Datorn låses inte upp efter bokning',['Felsökning','Bokning'],'2026-12-08',
-`Låntagaren har bokat en dator men inloggningsskärmen godtar inte kortet.
+add('bookit','Utlån registreras inte i självbetjäningsautomaten',['Felsökning','Självbetjäning'],'2026-12-08',
+`Låntagaren lånar i automaten men lånet syns inte på kontot.
 ### Kontrollera
-1. Att bokningen gäller rätt dator och tid.
-2. Att klienten på datorn har kontakt med servern (grön ikon i hörnet).
+1. Att automaten har kontakt med Book-IT (grön status i automatens meny).
+2. Att låntagaren inte har en spärr, till exempel för obetalda avgifter.
+3. Att exemplaret inte är reserverat för någon annan.
 ### Lösning
-Starta om klienten på datorn. Hjälper inte det, starta om datorn.`,{time:'09:47'});
-add('netloan','Utskrifter fastnar i kön',['Felsökning','Utskrift'],'2026-12-04',
-`Utskriftsjobb blir liggande med status "Väntar".
+Starta om automatens tjänst. Hjälper inte det, registrera lånet manuellt i disken och felanmäl automaten.`,{time:'09:47'});
+add('bookit','Avier skrivs inte ut',['Felsökning','Utskrift'],'2026-12-04',
+`Avier om reservationer och påminnelser blir liggande med status "Väntar".
 ### Lösning
 1. Kontrollera att skrivaren är på och har papper.
-2. Rensa kön i administrationen under Utskrifter.
-3. Be låntagaren skriva ut igen.`,
+2. Rensa utskriftskön i Book-IT under Utskrifter.
+3. Skriv ut avierna igen från Avier > Ej utskrivna.`,
 {time:'13:15',note:'Lade till rensning av kön',c:[{date:'2026-12-05',t:'Om flera bibliotek har problem samtidigt, kontrollera utskriftsservern innan ni rensar köer.'}],
  l:[{type:'case',label:'Ärende 88377',url:'https://example.com/arenden/88377'}],
- h:[{date:'2026-11-02',time:'08:30',note:'Första versionen',body:`Utskriftsjobb blir liggande med status "Väntar".
+ h:[{date:'2026-11-02',time:'08:30',note:'Första versionen',body:`Avier om reservationer och påminnelser blir liggande med status "Väntar".
 ### Lösning
 1. Kontrollera att skrivaren är på och har papper.
-2. Be låntagaren skriva ut igen.`}]});
-add('netloan','Lägga till en ny dator i en grupp',['Rutin','Installation'],'2026-11-25',
-`1. Installera klienten på datorn.
-2. Gå till administrationen och välj Datorer.
-3. Godkänn den nya datorn och lägg den i rätt grupp.
-4. Testa att boka den.`);
-add('netloan','Maxtid per dag går inte att ändra',['Känt fel','Bokning'],'2026-11-11',
-`Ändringar av maxtid per dag sparas inte för vissa grupper.
+2. Skriv ut avierna igen från Avier > Ej utskrivna.`}]});
+add('bookit','Reservation hamnar på fel hämtställe',['Felsökning','Reservationer'],'2026-11-30',
+`Låntagaren har valt ett hämtställe men reservationen skickas till ett annat.
+### Kontrollera
+1. Vilket hämtställe som står på reservationen, inte på låntagarposten.
+2. Att hämtstället är öppet för reservationer under Administration > Enheter.
+### Lösning
+Ändra hämtställe på reservationen. Är hämtstället stängt för reservationer, öppna det eller hänvisa till närmaste filial.`,{time:'11:05'});
+add('bookit','Lägga upp en ny självbetjäningsautomat',['Rutin','Självbetjäning'],'2026-11-25',
+`1. Registrera automaten under Administration > Självbetjäning.
+2. Ange enhet och vilka funktioner den ska ha: lån, återlämning, förnyelse.
+3. Ange automatens adress och nyckel i automatens inställningar.
+4. Testa att låna och återlämna ett exemplar.`);
+add('bookit','Byta lånekort för en låntagare',['Rutin','Låntagare'],'2026-11-16',
+`1. Sök upp låntagaren med personnummer.
+2. Välj Ändra > Nytt lånekort.
+3. Läs in det nya kortet. Det gamla kortet spärras automatiskt.
+4. Be låntagaren välja en ny PIN-kod vid nästa lån.`,{time:'14:30'});
+add('bookit','Förnyelse misslyckas trots att lånet går att förnya',['Känt fel','Cirkulation'],'2026-11-11',
+`Förnyelse via webben ger ett felmeddelande för vissa materialtyper, trots att reglerna tillåter det.
 ### Workaround
-Ändra värdet på gruppnivå i stället för på enskilda datorer.`,{l:[{type:'dev',label:'DEV-1351',url:'https://example.com/dev/DEV-1351'}]});
-add('netloan','Kan gäster boka utan lånekort?',['FAQ','Bokning'],'2026-10-09',
-`Ja, om biblioteket har aktiverat gästbiljetter. Personalen skriver ut en biljett med kod som gäller en session.`);
+Förnya lånet i disken i stället.`,{l:[{type:'dev',label:'DEV-1351',url:'https://example.com/dev/DEV-1351'}]});
+add('bookit','Statistikrapporten räknar återlämningar dubbelt',['Känt fel','Statistik'],'2026-10-28',
+`Återlämningar i automater räknas både på automaten och på enheten.
+### Workaround
+Filtrera bort automaterna i rapporten när du räknar återlämningar per enhet.`,{time:'10:20',l:[{type:'dev',label:'DEV-1389',url:'https://example.com/dev/DEV-1389'}]});
+add('bookit','Kan låntagare låna utan lånekort?',['FAQ','Låntagare'],'2026-10-09',
+`Ja, om biblioteket har aktiverat inloggning med personnummer och PIN-kod i automaterna. I disken går det alltid med legitimation.`);
+add('bookit','Hur många reservationer får en låntagare ha?',['FAQ','Reservationer'],'2026-09-26',
+`Standard är 20 aktiva reservationer. Biblioteket kan ändra gränsen per låntagarkategori under Administration > Regler.`,{time:'15:40'});
+add('bookit','Vilka avgifter kan Book-IT ta ut?',['FAQ','Avgifter'],'2026-12-05',
+`Förseningsavgifter, reservationsavgifter, ersättning för förlorat material och administrativa avgifter. Vilka som används bestäms av biblioteket.`,{time:'09:10'});
+add('bookit','Kontaktvägar för Book-IT-ärenden',['Kontakt'],'2026-12-03',
+`### Under kontorstid
+Lägg ärendet i ärendesystemet med kategori Book-IT.
+### Utanför kontorstid
+Ring jouren. Numret finns i teamets kontaktlista.`,{time:'10:00'});
 add('quria','Återlämning registreras inte i kassan',['Felsökning','Cirkulation'],'2026-12-06',
 `Exemplaret piper vid återlämning men står kvar som utlånat på låntagarens konto.
 ### Kontrollera
@@ -148,7 +173,7 @@ add('quria','Återlämning registreras inte i kassan',['Felsökning','Cirkulatio
 3. Att streckkoden inte är registrerad på två exemplar.
 ### Lösning
 Återlämna exemplaret manuellt under Cirkulation > Återlämning. Står det fortfarande kvar, kontakta utveckling med exemplarnumret.`,
-{time:'15:10',note:'Lade till kontroll av dubbla streckkoder',c:[{date:'2026-12-06',t:'Hos Norrby berodde det på att två exemplar fått samma streckkod vid inläsningen.'}],
+{time:'15:10',note:'Lade till kontroll av dubbla streckkoder',c:[{date:'2026-12-06',t:'Hos ett av biblioteken berodde det på att två exemplar fått samma streckkod vid inläsningen.'}],
  l:[{type:'case',label:'Ärende 88611',url:'https://example.com/arenden/88611'},{type:'art',ref:'Streckkod finns redan vid registrering av exemplar'}],
  h:[{date:'2026-10-21',time:'11:02',note:'Första versionen',body:`Exemplaret piper vid återlämning men står kvar som utlånat på låntagarens konto.
 ### Lösning
@@ -175,7 +200,7 @@ add('quria','Påminnelser skickas inte ut',['Felsökning','Låntagare'],'2026-12
 3. Att e-postservern inte har stoppat utskicket, se loggen för jobbet.
 ### Lösning
 Kör jobbet manuellt om det har misslyckats. Om e-postservern stoppat utskicken, eskalera till drift.`,
-{time:'08:50',l:[{type:'art',ref:'Eskalering: när och hur'},{type:'ext',label:'Statussida för Quria',url:'https://example.com/status/quria'}]});
+{time:'08:50',l:[{type:'ext',label:'Statussida för Quria',url:'https://example.com/status/quria'}]});
 add('quria','Låntagare kan inte logga in med BankID',['Felsökning','Låntagare','Inloggning'],'2026-11-27',
 `Låntagaren får "Ingen användare hittades" efter att ha legitimerat sig med BankID.
 ### Orsak
@@ -295,71 +320,19 @@ add('quria','Kontaktvägar för Quria-ärenden',['Kontakt'],'2026-08-20',
 `### Under kontorstid
 Lägg ärendet i ärendesystemet med kategori Quria. Brådskande ärenden: ring utvecklingsteamets kontaktperson.
 ### Utanför kontorstid
-Ring jouren, se Jour och kontaktvägar.`,{time:'10:00',l:[{type:'art',ref:'Jour och kontaktvägar'}]});
-add('support','Eskalering: när och hur',['Rutin','Eskalering'],'2026-12-03',
-`### Prioritet
-- P1, kritisk: tjänsten ligger nere för många. Svar inom 1 timme.
-- P2, hög: viktig funktion fungerar inte och det finns ingen workaround. Svar inom 4 timmar.
-- P3, normal: fel med workaround eller en enskild användare. Svar inom 1 arbetsdag.
-- P4, låg: frågor och önskemål. Svar inom 3 arbetsdagar.
-### Innan du eskalerar
-1. Försök återskapa felet.
-2. Ange version, miljö och hur många som berörs.
-3. Bifoga skärmbilder och loggar.
-4. Berätta för kunden att ärendet lämnats vidare.`,{time:'10:30',l:[{type:'art',ref:'Jour och kontaktvägar'}]});
-add('support','Svarsmallar till kunder',['Rutin','Svarsmallar'],'2026-11-30',
-`### Ärendet är mottaget
-Hej! Tack för att du hör av dig. Vi har tagit emot ditt ärende och återkommer så snart vi vet mer.
-### Vi behöver mer information
-Hej! För att kunna hjälpa dig behöver vi veta vilken webbläsare du använder, vilket felmeddelande som visas och när problemet började.
-### Ärendet är löst
-Hej! Problemet är nu åtgärdat. Hör gärna av dig om något fortfarande inte fungerar.`);
-add('support','Jour och kontaktvägar',['Kontakt','Jour'],'2026-11-26',
-`### Jour vid P1
-Jouren nås dygnet runt på numret i teamets kontaktlista.
-### Utveckling
-Skapa ett utvecklingsärende och länka det från kundärendet.
-### Drift
-Akuta driftfel går via jouren. Övrigt via driftens ärendekö.`);
-add('support','Introduktion för nya kollegor',['Rutin','Introduktion'],'2026-11-14',
-`### Första veckan
-1. Få inloggning till ärendesystemet och dokumentationen.
-2. Läs igenom eskaleringsrutinen och svarsmallarna.
-3. Sitt med en kollega i telefonsupporten en dag per produkt.
-### Bra att veta
-- Varje produkt har en egen del här i dokumentationen.
-- Uppdatera eller kommentera en artikel direkt när något har ändrats.`);
-add('support','Kund: Norrby bibliotek',['Kund','Norrby bibliotek'],'2026-12-02',
-`### Produkter
-- WeLib
-- Arena
-### Avtal
-Utökad support vardagar 07–19.
-### Att tänka på
-Kunden har en egen anpassning av Mina sidor i Arena. Kontrollera den innan felsökning.`,
-{time:'08:55',l:[{type:'case',label:'Ärende 88530',url:'https://example.com/arenden/88530'},{type:'art',ref:'Låntagare ser inte sina lån på Mina sidor'}]});
-add('support','Kund: Sjöstads kommunbibliotek',['Kund','Sjöstad'],'2026-11-18',
-`### Produkter
-- NetLoan
-- Arena
-### Avtal
-Standardsupport vardagar 08–17.
-### Att tänka på
-Har fyra filialer med egna skrivargrupper i NetLoan.`,{l:[{type:'case',label:'Ärende 88377',url:'https://example.com/arenden/88377'}]});
+Ring jouren. Numret finns i teamets kontaktlista.`,{time:'10:00'});
 for(const a of A)for(const v of [a,...a.versions])for(const l of v.links)if(l.type=='art'&&typeof l.ref=='string'){const t=A.find(x=>x.title==l.ref);l.ref=t?t.id:null}
-for(const [t,r] of [['Vilka webbläsare stöds?',{date:'2026-11-12',time:'10:14',note:'Safari-versionerna behöver kontrolleras mot senaste release.'}],['Ändra öppettider som visas på webbplatsen',{date:'2026-12-03',time:'14:20',note:'Menyvalen har bytt namn i senaste versionen.'}],['Lägga till en ny dator i en grupp',{date:'2026-12-07',time:'09:05',note:'Installationen kräver numera en licensnyckel, det saknas i stegen.'}],['Månadsrapport till kommunen',{date:'2026-12-01',time:'10:40',note:'Kommunen vill ha rapporten som CSV från januari.'}],['Ta emot leverans',{date:'2026-11-26',time:'13:05',note:'Mottagningen har flyttat till en ny meny.'}]]){const a=A.find(x=>x.title==t);if(a)a.review=r}
+for(const [t,r] of [['Vilka webbläsare stöds?',{date:'2026-11-12',time:'10:14',note:'Safari-versionerna behöver kontrolleras mot senaste release.'}],['Ändra öppettider som visas på webbplatsen',{date:'2026-12-03',time:'14:20',note:'Menyvalen har bytt namn i senaste versionen.'}],['Lägga upp en ny självbetjäningsautomat',{date:'2026-12-07',time:'09:05',note:'Automaterna kräver numera en licensnyckel, det saknas i stegen.'}],['Månadsrapport till kommunen',{date:'2026-12-01',time:'10:40',note:'Kommunen vill ha rapporten som CSV från januari.'}],['Ta emot leverans',{date:'2026-11-26',time:'13:05',note:'Mottagningen har flyttat till en ny meny.'}]]){const a=A.find(x=>x.title==t);if(a)a.review=r}
 
 // Ge några artiklar ett tidigare skapandedatum, så att "Nyligt skapat" och "Senast uppdaterat" skiljer sig.
 // Första versionen saknar sista raden, och den nuvarande versionen får en ändringsnotering.
 for(const [t,cr,crt,note] of [
-  ['Datorn låses inte upp efter bokning','2026-09-22','13:40','Lade till kontroll av klientversion'],
+  ['Utlån registreras inte i självbetjäningsautomaten','2026-09-22','13:40','Lade till kontroll av spärrar'],
   ['Låntagare ser inte sina lån på Mina sidor','2026-10-27','10:05','Lade till fallet med e-legitimation'],
-  ['Eskalering: när och hur','2026-08-30','09:20','Uppdaterade prioritetsnivåerna'],
   ['Skapa nytt administratörskonto','2026-10-20','14:10','Lade till behörighetsnivåer'],
   ['Ändra öppettider som visas på webbplatsen','2026-06-11','11:30','Nya namn på menyvalen'],
-  ['Svarsmallar till kunder','2026-09-05','15:00','Ny mall för planerat underhåll'],
-  ['Lägga till en ny dator i en grupp','2026-07-08','08:50','Förtydligade steg 3'],
-  ['Introduktion för nya kollegor','2026-08-18','10:15','Uppdaterade checklistan'],
+  ['Lägga upp en ny självbetjäningsautomat','2026-07-08','08:50','Förtydligade steg 3'],
+  ['Reservation hamnar på fel hämtställe','2026-10-14','10:30','Lade till kontroll av enheten'],
   ['Lånetid blir fel för en materialtyp','2026-09-03','09:30','Lade till regler per låntagarkategori'],
   ['Påminnelser skickas inte ut','2026-10-08','14:00','Lade till kontroll av e-postservern'],
   ['Skapa en ny filial','2026-08-25','11:10','Lade till steget om webbkatalogen'],
@@ -375,6 +348,6 @@ export const F=[];
 let nfid=1;
 export function addF(p,title,text,name,date,time){const f={id:nfid++,p,title,text,name,date,time};F.push(f);return f}
 addF('welib','Hur kopplar man ett nytt lånekort till ett befintligt konto?','Vi får ofta frågan från bibliotekarier, men hittar ingen rutin för det.','Anna','2026-12-07','14:22');
-addF('netloan','Kvitto vid utskrift','Kan låntagaren få ett kvitto på vad utskriften kostade? Vad svarar vi kunden?','','2026-12-05','09:48');
+addF('bookit','Kvitto vid återlämning','Kan automaten skriva ut ett kvitto på återlämnade böcker? Vad svarar vi kunden?','','2026-12-05','09:48');
 addF('quria','Massändra lånetid för en materialtyp','Vi behöver ändra lånetiden på många pågående lån samtidigt, går det?','Maria','2026-12-04','11:12');
 addF('welib','Felkoder vid import','En lista över felkoderna i importloggen och vad de betyder.','Jonas','2026-11-29','16:05');

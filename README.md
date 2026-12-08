@@ -1,6 +1,6 @@
 # Dokumentation – skiss
 
-Klickbar skiss av en intern dokumentation för supporten av WeLib, Arena, NetLoan och Quria, med en femte del för Support.
+Klickbar skiss av en intern dokumentation för supporten av WeLib, Arena, Book-IT och Quria.
 Innehållet är påhittat exempelinnehåll. Ändringar och kommentarer sparas inte.
 
 Sidan publiceras med GitHub Pages och behöver inget byggsteg.
