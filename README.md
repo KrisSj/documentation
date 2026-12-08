@@ -3,4 +3,46 @@
 Klickbar skiss av en intern dokumentation för supporten av WeLib, Arena och NetLoan, med en fjärde del för Support.
 Innehållet är påhittat exempelinnehåll. Ändringar och kommentarer sparas inte.
 
-Sidan är en enda fil, `index.html`, och publiceras med GitHub Pages.
+Sidan publiceras med GitHub Pages och behöver inget byggsteg.
+
+## Filer
+
+```
+index.html            HTML-skalet: sidhuvud, huvudyta, dialog och toast
+css/
+  base.css            färger (tokens), typsnitt, grundelement, knappar
+  components.css      sök, listor, chips, filter, dialoger, länkar, bilagor, editor
+  layout.css          sidhuvud, logga, färgband, rutor, produkt- och artikelsida
+  features.css        markering för översyn, liknande artiklar, versionshistorik
+  responsive.css      små skärmar och minskad rörelse (laddas efter de andra)
+  duck.css            påskägget
+js/
+  main.js             startpunkt: väljer vy utifrån adressens #-del
+  data.js             produkter, taggtyper, länktyper och exempelartiklar
+  state.js            delat tillstånd för produktsidans sök och filter
+  util.js             hjälpfunktioner: text, datum, sök, listrader
+  ui.js               dialoger, inloggning, sidhuvudets högra del, toast
+  editor.js           redigera och skapa artiklar
+  duck.js             påskägget (sök på "anka")
+  views/
+    start.js          startsidan och den gemensamma sökningen
+    product.js        produktsida med sök och taggfilter
+    article.js        artikel, liknande artiklar, markering för översyn
+    history.js        versionshistorik och återställning
+    review.js         sidan "Att se över"
+designs/              tre fristående designförslag (A, B, C) att jämföra med
+```
+
+CSS-filerna laddas i ordningen ovan i `index.html`. Ordningen spelar roll när två regler är lika specifika.
+
+JavaScript-filerna är ES-moduler: varje fil importerar det den använder och exporterar det andra filer behöver.
+
+## Köra lokalt
+
+Moduler laddas inte direkt från disk (`file://`), så starta en enkel webbserver i mappen:
+
+```bash
+python3 -m http.server 8000
+```
+
+Öppna sedan http://localhost:8000 i webbläsaren.

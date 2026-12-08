@@ -1,0 +1,193 @@
+// Produkter, taggtyper, länktyper, ikoner och exempelartiklarna. Byt mot en riktig datakälla här.
+
+export const P={
+  welib:{name:'WeLib',c:'var(--welib)',cd:'var(--welib-d)',on:'#fff',d:'Kunskapsbas för supporten av WeLib.'},
+  arena:{name:'Arena',c:'var(--arena)',cd:'var(--arena-d)',on:'#1d3a24',d:'Kunskapsbas för supporten av Arena.'},
+  netloan:{name:'NetLoan',c:'var(--netloan)',cd:'var(--netloan-d)',on:'#fff',d:'Kunskapsbas för supporten av NetLoan.'},
+  support:{name:'Support',c:'var(--blue)',cd:'var(--blue-d)',on:'#fff',d:'Rutiner, kunder och sådant som gäller alla produkter.'}
+};
+export const TYPER=['Felsökning','Rutin','FAQ','Känt fel','Kontakt','Kund'];
+export const SV=(p,o)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${o||''}>${p}</svg>`;
+export const LT={
+  dev:{n:'Utvecklingsärende',c:'#7a4fd0',ph:'t.ex. DEV-1423',i:SV('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>')},
+  case:{n:'Kundärende',c:'#d9822b',ph:'t.ex. Ärende 88412',i:SV('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/>')},
+  art:{n:'Annan artikel',c:'#2D95D7',ph:'Visas som artikelns rubrik',i:SV('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>')},
+  ext:{n:'Extern länk',c:'#3f8f5a',ph:'t.ex. Leverantörens dokumentation',i:SV('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/>')}
+};
+export const FI=SV('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>');
+export const IMGI=SV('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>');
+
+export let nid=1;
+export const A=[];
+export const clone=x=>JSON.parse(JSON.stringify(x));
+export function snap(a,note){a.versions.push({n:a.versions.length+1,date:a.date,time:a.time,note,title:a.title,tags:[...a.tags],body:a.body,links:clone(a.links),files:a.files.map(f=>({...f}))})}
+export function add(p,title,tags,date,body,o={}){
+  const a={id:nid++,p,title,tags,date,time:o.time||'10:00',body,comments:o.c||[],links:o.l||[],files:o.f||[],versions:[],review:o.r||null};
+  for(const h of o.h||[])a.versions.push({n:a.versions.length+1,date:h.date,time:h.time,note:h.note,title:h.title||title,tags:h.tags||[...tags],body:h.body,links:clone(h.links||[]),files:(h.files||[]).map(f=>({...f}))});
+  snap(a,o.note||'Skapad');A.push(a);return a;
+}
+export const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+export const txtUrl=s=>'data:text/plain;charset=utf-8,'+encodeURIComponent(s);
+export const bytes=s=>new TextEncoder().encode(s).length;
+export const SHOT=`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380" font-family="Arial,sans-serif"><rect width="640" height="380" fill="#f3f4f6"/><rect width="640" height="44" fill="#952834"/><text x="20" y="28" fill="#fff" font-size="16" font-weight="700">WeLib · Administration</text><rect x="20" y="64" width="600" height="296" rx="8" fill="#fff" stroke="#d9dce1"/><text x="44" y="102" font-size="20" font-weight="700" fill="#14161a">Användare: exempel.anvandare</text><text x="44" y="146" font-size="15" fill="#5d636d">E-post</text><text x="200" y="146" font-size="15" fill="#14161a">exempel@bibliotek.example</text><text x="44" y="184" font-size="15" fill="#5d636d">Senaste inloggning</text><text x="200" y="184" font-size="15" fill="#14161a">2026-12-06 08:41</text><text x="44" y="222" font-size="15" fill="#5d636d">Kontostatus</text><rect x="196" y="204" width="74" height="26" rx="13" fill="#fdeaea"/><text x="212" y="222" font-size="14" font-weight="700" fill="#b42318">Låst</text><text x="44" y="260" font-size="15" fill="#5d636d">Misslyckade försök</text><text x="200" y="260" font-size="15" fill="#14161a">5</text><rect x="44" y="292" width="150" height="40" rx="8" fill="#7f1f2b"/><text x="68" y="317" font-size="15" font-weight="700" fill="#fff">Lås upp konto</text><circle cx="119" cy="312" r="46" fill="none" stroke="#e5484d" stroke-width="3"/></svg>`;
+export const LOG=`2026-12-06 08:41:02 INFO  auth  login attempt user=exempel.anvandare
+2026-12-06 08:41:03 WARN  auth  invalid credentials (attempt 4/5)
+2026-12-06 08:41:19 WARN  auth  invalid credentials (attempt 5/5)
+2026-12-06 08:41:19 INFO  auth  account locked user=exempel.anvandare reason=max_attempts
+2026-12-06 08:42:40 INFO  auth  login rejected user=exempel.anvandare reason=locked`;
+
+add('welib','Användare kan inte logga in efter lösenordsbyte',['Felsökning','Inloggning'],'2026-12-07',
+`Användaren byter lösenord men får därefter meddelandet "Felaktiga uppgifter".
+### Orsak
+Webbläsaren har kvar en gammal inloggningssession i cache. Efter fem misslyckade försök låses kontot.
+### Lösning
+1. Be användaren logga ut helt och stänga alla flikar.
+2. Rensa cookies för sajten, eller testa i ett privat fönster.
+3. Fungerar det inte: kontrollera att kontot inte är låst i administrationen.
+Så här ser ett låst konto ut:
+[bild: kontostatus-last.png]`,
+{time:'11:05',note:'Lade till skärmbild, loggfil och länkar',
+ c:[{date:'2026-12-08',t:'Gäller även appen. Där räcker det att logga ut och in igen.'}],
+ l:[{type:'dev',label:'DEV-1423',url:'https://example.com/dev/DEV-1423'},{type:'case',label:'Ärende 88412',url:'https://example.com/arenden/88412'},{type:'art',ref:'Skapa nytt administratörskonto'},{type:'ext',label:'Statussida för WeLib',url:'https://example.com/status'}],
+ f:[{id:'f1',name:'kontostatus-last.png',type:'image/svg+xml',size:bytes(SHOT),url:svgUrl(SHOT)},{id:'f2',name:'inloggning-2026-12-06.log',type:'text/plain',size:bytes(LOG),url:txtUrl(LOG)}],
+ h:[{date:'2026-10-14',time:'09:12',note:'Första versionen',body:`Användaren byter lösenord men får därefter meddelandet "Felaktiga uppgifter".
+### Lösning
+1. Be användaren logga ut och in igen.`},
+ {date:'2026-11-20',time:'15:41',note:'Lade till orsak och kontroll av låst konto',body:`Användaren byter lösenord men får därefter meddelandet "Felaktiga uppgifter".
+### Orsak
+Webbläsaren har kvar en gammal inloggningssession i cache.
+### Lösning
+1. Be användaren logga ut helt och stänga alla flikar.
+2. Rensa cookies för sajten, eller testa i ett privat fönster.
+3. Fungerar det inte: kontrollera att kontot inte är låst i administrationen.`,links:[{type:'dev',label:'DEV-1423',url:'https://example.com/dev/DEV-1423'}]}]});
+add('welib','Skapa nytt administratörskonto',['Rutin','Behörighet'],'2026-11-28',
+`Gäller när en kund beställer ett nytt administratörskonto.
+### Steg
+1. Kontrollera att beställaren står som kontaktperson för kunden.
+2. Gå till Administration och välj Användare, sedan Ny användare.
+3. Välj rollen Administratör och spara.
+4. Notera kontot i ärendet och stäng ärendet.`,{time:'14:20'});
+add('welib','Import av fil avbryts utan felmeddelande',['Känt fel','Import'],'2026-11-19',
+`Import av stora filer avbryts tyst efter ett par minuter.
+### Workaround
+- Dela upp filen i delar om högst 5 000 rader.
+- Importera delarna en i taget.
+### Status
+Felrapporterat till utveckling. Rättning planerad till nästa version.`,{l:[{type:'dev',label:'DEV-1388',url:'https://example.com/dev/DEV-1388'}]});
+add('welib','Vilka webbläsare stöds?',['FAQ'],'2026-10-02',
+`De två senaste versionerna av Chrome, Edge, Firefox och Safari stöds. Internet Explorer stöds inte.`);
+add('welib','Kontaktvägar till utveckling och drift',['Kontakt'],'2026-09-14',
+`### Utveckling
+Ärenden skickas via ärendekön för WeLib, med prioritet enligt eskaleringsrutinen.
+### Drift, akuta fel
+Ring jouren. Numret finns i teamets kontaktlista.`,{l:[{type:'art',ref:'Eskalering: när och hur'}]});
+add('arena','Låntagare ser inte sina lån på Mina sidor',['Felsökning','Mina sidor','Inloggning'],'2026-12-06',
+`Låntagaren är inloggad men listan över lån är tom.
+### Kontrollera
+1. Att låntagaren loggat in med rätt kort eller personnummer.
+2. Att lånen syns i biblioteksystemet för samma låntagare.
+3. Att kopplingen mot biblioteksystemet svarar (se statussidan).
+### Lösning
+Om kopplingen ligger nere: eskalera till drift. Annars be låntagaren logga ut och in igen.`,
+{time:'16:02',c:[{date:'2026-12-06',t:'Vi hade samma sak i förra veckan för flera kunder samtidigt. Kolla statussidan först!'}],
+ l:[{type:'case',label:'Ärende 88530',url:'https://example.com/arenden/88530'},{type:'ext',label:'Statussida för Arena',url:'https://example.com/status'}]});
+add('arena','Ändra öppettider som visas på webbplatsen',['Rutin','Innehåll'],'2026-12-01',
+`1. Logga in som redaktör.
+2. Gå till sidan för biblioteket och välj Redigera.
+3. Uppdatera öppettiderna och publicera.
+Ändringen syns direkt, men kan ta upp till 15 minuter att slå igenom i cache.`);
+add('arena','Sökresultat saknar omslagsbilder',['Känt fel','Sök'],'2026-11-22',
+`Vissa titlar visar en grå platshållare i stället för omslag.
+### Workaround
+Ingen åtgärd behövs hos kunden. Bilderna hämtas igen vid nästa natts körning.`,{l:[{type:'dev',label:'DEV-1402',url:'https://example.com/dev/DEV-1402'}]});
+add('arena','Hur reserverar man en titel som är utlånad?',['FAQ','Reservationer'],'2026-11-03',
+`Låntagaren söker fram titeln, väljer Reservera och anger vilket bibliotek boken ska hämtas på. Ett meddelande skickas när boken finns att hämta.`);
+add('arena','Reservation kan inte göras: "Ej tillåtet"',['Felsökning','Reservationer'],'2026-10-18',
+`### Vanliga orsaker
+- Låntagaren har för höga avgifter.
+- Kortet har gått ut.
+- Max antal reservationer är nått.
+### Lösning
+Kontrollera låntagarens status i biblioteksystemet och hänvisa till biblioteket vid avgifter.`);
+add('netloan','Datorn låses inte upp efter bokning',['Felsökning','Bokning'],'2026-12-08',
+`Låntagaren har bokat en dator men inloggningsskärmen godtar inte kortet.
+### Kontrollera
+1. Att bokningen gäller rätt dator och tid.
+2. Att klienten på datorn har kontakt med servern (grön ikon i hörnet).
+### Lösning
+Starta om klienten på datorn. Hjälper inte det, starta om datorn.`,{time:'09:47'});
+add('netloan','Utskrifter fastnar i kön',['Felsökning','Utskrift'],'2026-12-04',
+`Utskriftsjobb blir liggande med status "Väntar".
+### Lösning
+1. Kontrollera att skrivaren är på och har papper.
+2. Rensa kön i administrationen under Utskrifter.
+3. Be låntagaren skriva ut igen.`,
+{time:'13:15',note:'Lade till rensning av kön',c:[{date:'2026-12-05',t:'Om flera bibliotek har problem samtidigt, kontrollera utskriftsservern innan ni rensar köer.'}],
+ l:[{type:'case',label:'Ärende 88377',url:'https://example.com/arenden/88377'}],
+ h:[{date:'2026-11-02',time:'08:30',note:'Första versionen',body:`Utskriftsjobb blir liggande med status "Väntar".
+### Lösning
+1. Kontrollera att skrivaren är på och har papper.
+2. Be låntagaren skriva ut igen.`}]});
+add('netloan','Lägga till en ny dator i en grupp',['Rutin','Installation'],'2026-11-25',
+`1. Installera klienten på datorn.
+2. Gå till administrationen och välj Datorer.
+3. Godkänn den nya datorn och lägg den i rätt grupp.
+4. Testa att boka den.`);
+add('netloan','Maxtid per dag går inte att ändra',['Känt fel','Bokning'],'2026-11-11',
+`Ändringar av maxtid per dag sparas inte för vissa grupper.
+### Workaround
+Ändra värdet på gruppnivå i stället för på enskilda datorer.`,{l:[{type:'dev',label:'DEV-1351',url:'https://example.com/dev/DEV-1351'}]});
+add('netloan','Kan gäster boka utan lånekort?',['FAQ','Bokning'],'2026-10-09',
+`Ja, om biblioteket har aktiverat gästbiljetter. Personalen skriver ut en biljett med kod som gäller en session.`);
+add('support','Eskalering: när och hur',['Rutin','Eskalering'],'2026-12-03',
+`### Prioritet
+- P1, kritisk: tjänsten ligger nere för många. Svar inom 1 timme.
+- P2, hög: viktig funktion fungerar inte och det finns ingen workaround. Svar inom 4 timmar.
+- P3, normal: fel med workaround eller en enskild användare. Svar inom 1 arbetsdag.
+- P4, låg: frågor och önskemål. Svar inom 3 arbetsdagar.
+### Innan du eskalerar
+1. Försök återskapa felet.
+2. Ange version, miljö och hur många som berörs.
+3. Bifoga skärmbilder och loggar.
+4. Berätta för kunden att ärendet lämnats vidare.`,{time:'10:30',l:[{type:'art',ref:'Jour och kontaktvägar'}]});
+add('support','Svarsmallar till kunder',['Rutin','Svarsmallar'],'2026-11-30',
+`### Ärendet är mottaget
+Hej! Tack för att du hör av dig. Vi har tagit emot ditt ärende och återkommer så snart vi vet mer.
+### Vi behöver mer information
+Hej! För att kunna hjälpa dig behöver vi veta vilken webbläsare du använder, vilket felmeddelande som visas och när problemet började.
+### Ärendet är löst
+Hej! Problemet är nu åtgärdat. Hör gärna av dig om något fortfarande inte fungerar.`);
+add('support','Jour och kontaktvägar',['Kontakt','Jour'],'2026-11-26',
+`### Jour vid P1
+Jouren nås dygnet runt på numret i teamets kontaktlista.
+### Utveckling
+Skapa ett utvecklingsärende och länka det från kundärendet.
+### Drift
+Akuta driftfel går via jouren. Övrigt via driftens ärendekö.`);
+add('support','Introduktion för nya kollegor',['Rutin','Introduktion'],'2026-11-14',
+`### Första veckan
+1. Få inloggning till ärendesystemet och dokumentationen.
+2. Läs igenom eskaleringsrutinen och svarsmallarna.
+3. Sitt med en kollega i telefonsupporten en dag per produkt.
+### Bra att veta
+- Varje produkt har en egen del här i dokumentationen.
+- Uppdatera eller kommentera en artikel direkt när något har ändrats.`);
+add('support','Kund: Norrby bibliotek',['Kund','Norrby bibliotek'],'2026-12-02',
+`### Produkter
+- WeLib
+- Arena
+### Avtal
+Utökad support vardagar 07–19.
+### Att tänka på
+Kunden har en egen anpassning av Mina sidor i Arena. Kontrollera den innan felsökning.`,
+{time:'08:55',l:[{type:'case',label:'Ärende 88530',url:'https://example.com/arenden/88530'},{type:'art',ref:'Låntagare ser inte sina lån på Mina sidor'}]});
+add('support','Kund: Sjöstads kommunbibliotek',['Kund','Sjöstad'],'2026-11-18',
+`### Produkter
+- NetLoan
+- Arena
+### Avtal
+Standardsupport vardagar 08–17.
+### Att tänka på
+Har fyra filialer med egna skrivargrupper i NetLoan.`,{l:[{type:'case',label:'Ärende 88377',url:'https://example.com/arenden/88377'}]});
+for(const a of A)for(const v of [a,...a.versions])for(const l of v.links)if(l.type=='art'&&typeof l.ref=='string'){const t=A.find(x=>x.title==l.ref);l.ref=t?t.id:null}
+for(const [t,r] of [['Vilka webbläsare stöds?',{date:'2026-11-12',time:'10:14',note:'Safari-versionerna behöver kontrolleras mot senaste release.'}],['Ändra öppettider som visas på webbplatsen',{date:'2026-12-03',time:'14:20',note:'Menyvalen har bytt namn i senaste versionen.'}],['Lägga till en ny dator i en grupp',{date:'2026-12-07',time:'09:05',note:'Installationen kräver numera en licensnyckel, det saknas i stegen.'}]]){const a=A.find(x=>x.title==t);if(a)a.review=r}
