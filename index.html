@@ -99,6 +99,7 @@ mark{background:color-mix(in srgb,#ffd84d 70%,transparent);color:inherit;border-
 .pfb:not(.all)::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c);border:1px solid color-mix(in srgb,var(--c) 75%,#000)}
 .pfb:hover:not(:disabled){background:var(--soft)}
 .pfb.on{background:var(--c,var(--ink));color:var(--on,var(--bg));border-color:color-mix(in srgb,var(--c,var(--ink)) 80%,#000)}
+.pfb.all.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pfb.on small{color:inherit;opacity:.8}
 .pfb.on::before{border-color:color-mix(in srgb,var(--on) 60%,transparent)}
 .pfb:disabled{opacity:.45;cursor:default}
