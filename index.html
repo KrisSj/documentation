@@ -37,9 +37,8 @@ header.top{border-bottom:1px solid var(--line);background:var(--bg)}
 .band{position:relative}
 .band.unroll::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,var(--uc),color-mix(in srgb,var(--uc) 90%,#000));animation:unroll .5s cubic-bezier(.22,.8,.24,1) both}
 @keyframes unroll{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(100% 0 0 0)}}
-.crumb{display:flex;align-items:baseline;gap:8px;color:var(--mut);font-weight:500;align-self:center;height:34px;padding-top:8px;line-height:27px}
-.crumb .dot{align-self:center;margin-top:1px}
-.crumb a{text-decoration:none}.crumb a:hover{color:var(--ink)}
+.back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:var(--on);background:var(--p);border:1px solid color-mix(in srgb,var(--p) 80%,#000);padding:3px 11px;border-radius:6px;text-decoration:none;margin-bottom:14px}
+.back:hover{filter:brightness(1.06)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--pd);flex:none;display:inline-block}
 .sp{flex:1}
 .btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:600}
@@ -190,7 +189,6 @@ figure{margin:18px 0}figure img{max-width:100%;border:1px solid var(--line);bord
 <body>
 <header class="top"><div class="wrap hbar">
   <a class="logo" href="#start" aria-label="Dokumentation, till startsidan"><svg aria-hidden="true" viewBox="0 0 32 34"><g class="bk"><rect x="2" y="10" width="8" height="22" rx="1.6" fill="#82563A"/><path d="M3.5 14.5h5M3.5 27.5h5" stroke="#E7F8E5" stroke-width="1.4"/></g><g class="bk"><rect x="11.9" y="6.4" width="7.7" height="25.2" rx="1.4" fill="#E7F8E5" stroke="#8fbf8b" stroke-width=".8"/><path d="M13 11h5.5M13 27.5h5.5" stroke="#2D95D7" stroke-width="1.4"/></g><g class="bk"><rect x="21.5" y="13" width="8" height="19" rx="1.6" fill="#952834"/><path d="M23 17h5M23 27.5h5" stroke="#E7F8E5" stroke-width="1.4"/></g></svg>Dokumentation</a>
-  <div class="crumb" id="crumb"></div>
   <div class="sp"></div>
   <div id="auth"></div>
 </div></header>
@@ -432,10 +430,10 @@ function render(keep){
   if(keep!==true&&prev!==h&&!/^artikel-/.test(h))scrollTo(0,0);
 }
 const setP=p=>{const r=document.documentElement.style;r.setProperty('--p',p?P[p].c:'var(--blue)');r.setProperty('--pd',p?P[p].cd:'var(--blue-d)');r.setProperty('--on',p?P[p].on:'#fff');r.setProperty('--ts',p&&P[p].on=='#fff'?'0 1px 2px rgba(0,0,0,.18)':'none')};
-const crumb=(k,extra)=>{$('#crumb').innerHTML=`<span>/</span><span class="dot"></span><a href="#${k}">${P[k].name}</a>`+(extra?`<span>/</span><span>${extra}</span>`:'')};
+const back=k=>`<a class="back" href="#${k}">← ${P[k].name}</a>`;
 
 function start(from){
-  setP(null);$('#crumb').innerHTML='';
+  setP(null);
   const tiles=Object.entries(P).map(([k,p])=>{const l=A.filter(a=>a.p==k).sort(byDate);return `<a class="tile" href="#${k}" style="--c:${p.c};--on:${p.on};--ts:${p.on=='#fff'?'0 1px 2px rgba(0,0,0,.18)':'none'}">
     <b>${p.name}</b><div><div class="n">${l.length}<span>artiklar</span></div><div class="meta">Senast uppdaterad<br><span class="nw">${l.length?rel(l[0].date):'aldrig'}</span></div><div class="go">Öppna ${p.name} →</div></div></a>`}).join('');
   $('#app').innerHTML=`<div class="band plain${from?' unroll':''}"${from?` style="--uc:${P[from].c}"`:''}><div class="wrap"><h1>Supportdokumentation</h1><p>Sök i alla delar, eller välj en nedan.</p>
@@ -463,7 +461,7 @@ function resRow(a,q,showP){
 }
 
 function product(k,roll){
-  const p=P[k];setP(k);crumb(k);
+  const p=P[k];setP(k);
   $('#app').innerHTML=`<div class="band${roll?' roll':''}"><div class="wrap"><h1>${p.name}</h1><p>${p.d}</p>
     <div class="search">${icon}<input id="ps" type="search" placeholder="Sök i ${p.name}: titel, innehåll eller tagg" aria-label="Sök i ${p.name}" value="${esc(st.q)}"></div><p class="hint" id="ph" aria-live="polite"></p></div></div>
     <div class="wrap prod"><aside class="side" id="side"></aside><section><div class="bar"><span class="cnt" id="cnt"></span><button class="clear" id="clr" hidden>Rensa filter</button><span class="sp"></span>
@@ -520,9 +518,10 @@ function filesHtml(fs){
 }
 
 function article(a,keep){
-  const p=P[a.p];setP(a.p);crumb(a.p,'Artikel');
+  const p=P[a.p];setP(a.p);
   const v=a.versions[a.versions.length-1];
   $('#app').innerHTML=`<div class="wrap art"><article>
+    ${back(a.p)}
     <div class="chips">${a.tags.map(t=>`<a href="#${a.p}" data-t="${esc(t)}" class="tl" style="text-decoration:none">${chip(t)}</a>`).join('')}</div>
     <h1>${esc(a.title)}</h1>
     <div class="am">Senast uppdaterad ${fmt(a.date)}</div>
@@ -569,7 +568,7 @@ function changes(o,v){
   return c;
 }
 function historyView(a,sel){
-  const p=P[a.p];setP(a.p);crumb(a.p,'Versionshistorik');
+  const p=P[a.p];setP(a.p);
   const vs=a.versions,cur=vs.length;
   sel=sel||cur;
   const v=vs[sel-1],o=vs[sel-2];
@@ -578,7 +577,7 @@ function historyView(a,sel){
   const nChanged=d.filter(x=>x[0]!='same').length;
   $('#app').innerHTML=`<div class="wrap hist"><aside><a href="#artikel-${a.id}" class="clear" style="display:inline-block;margin-bottom:10px;text-decoration:none">← Tillbaka till artikeln</a>
     <h2>Versioner (${cur})</h2><ul class="vl">${[...vs].reverse().map(x=>`<li><button class="vb${x.n==sel?' on':''}" data-n="${x.n}" aria-pressed="${x.n==sel}"><b>Version ${x.n}${x.n==cur?'<span class="cur">Nuvarande</span>':''}</b><small>${rel(x.date)} ${esc(x.time)}</small><span>${esc(x.note||'Ingen notering')}</span></button></li>`).join('')}</ul></aside>
-    <section><h1 style="font-size:clamp(26px,3vw,34px);margin:0 0 6px">${esc(a.title)}</h1>
+    <section>${back(a.p)}<h1 style="font-size:clamp(26px,3vw,34px);margin:0 0 6px">${esc(a.title)}</h1>
     <p class="am" style="margin:0 0 18px">Version ${v.n} · ${fmt(v.date)} ${esc(v.time)}${o?` · jämförs med version ${o.n}`:''}</p>
     <div class="bar" style="margin-bottom:16px">${v.n<cur?`<button class="btn pri" id="rs">Återställ version ${v.n}</button>`:''}<button class="btn" id="full">Visa hela versionen</button></div>
     ${ch.length?`<ul class="chg">${ch.join('')}</ul>`:''}
