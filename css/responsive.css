@@ -6,3 +6,5 @@
 @media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.tile{min-height:150px;padding:20px}.tile .n{font-size:34px}.row{grid-template-columns:minmax(0,1fr)}.when{text-align:left}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}.logo .bk,.band.roll,.band.unroll::before{animation:none!important}.band.unroll::before{display:none}}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr);gap:0}.duo .sec+.sec{padding-top:0}}
+@media(max-width:600px){.mini .mt{flex-wrap:wrap;gap:6px 10px}.mini .when{margin-left:auto}.mini .tt{order:2;flex-basis:100%;white-space:normal}.mini .mm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}

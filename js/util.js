@@ -31,3 +31,15 @@ export function resRow(a,q,showP){
   return `<li><a class="row" href="#artikel-${a.id}"><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${showP?`<span class="pb" style="--c:${P[a.p].c};--on:${P[a.p].on}">${P[a.p].name}</span>`:''}<span class="tt">${hl(a.title,q)}</span></span>
   <span class="when">${rel(a.date)}</span><span class="ex">${hl(snip(a,q),q)}</span><span class="chips">${a.review?'<span class="chip rvtag">Ses över</span>':''}${a.tags.map(chip).join('')}${extra?`<span class="chip" style="background:none;border-color:transparent;color:var(--mut)">${extra}</span>`:''}</span></a></li>`;
 }
+
+// Kompakt rad för startsidans två listor. mode 'upd' visar version och ändringsnotering, 'new' visar ett utdrag.
+export const created=a=>a.versions[0]||a;
+export const byCreated=(x,y)=>{const a=created(x),b=created(y);return (b.date+b.time).localeCompare(a.date+a.time)};
+const relS=s=>{const n=Math.round((pd(today())-pd(s))/864e5),d=pd(s);return n<=0?'idag':n==1?'igår':n<7?n+' dagar sedan':d.getDate()+' '+MON[d.getMonth()]+(d.getFullYear()==pd(today()).getFullYear()?'':' '+d.getFullYear())};
+export function miniRow(a,mode){
+  const typ=a.tags.find(t=>TYPER.includes(t)),last=a.versions[a.versions.length-1];
+  const meta=mode=='upd'
+    ?[typ&&esc(typ),`v${a.versions.length}`,last&&last.note&&`<i>${esc(last.note)}</i>`]
+    :[typ&&esc(typ),esc(a.body.split('\n').filter(l=>l.trim()&&!/^(###|- |\d+\. |\[bild:)/.test(l.trim())).join(' '))];
+  return `<li><a class="mini" href="#artikel-${a.id}"><span class="mt"><span class="pb" style="--c:${P[a.p].c};--on:${P[a.p].on}">${P[a.p].name}</span><span class="tt">${esc(a.title)}</span>${a.review?'<span class="chip rvtag">Ses över</span>':''}<span class="when">${relS(mode=='upd'?a.date:created(a).date)}</span></span><span class="mm">${meta.filter(Boolean).join('<span class="sep"> · </span>')}</span></a></li>`;
+}

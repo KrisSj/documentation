@@ -191,3 +191,20 @@ Standardsupport vardagar 08–17.
 Har fyra filialer med egna skrivargrupper i NetLoan.`,{l:[{type:'case',label:'Ärende 88377',url:'https://example.com/arenden/88377'}]});
 for(const a of A)for(const v of [a,...a.versions])for(const l of v.links)if(l.type=='art'&&typeof l.ref=='string'){const t=A.find(x=>x.title==l.ref);l.ref=t?t.id:null}
 for(const [t,r] of [['Vilka webbläsare stöds?',{date:'2026-11-12',time:'10:14',note:'Safari-versionerna behöver kontrolleras mot senaste release.'}],['Ändra öppettider som visas på webbplatsen',{date:'2026-12-03',time:'14:20',note:'Menyvalen har bytt namn i senaste versionen.'}],['Lägga till en ny dator i en grupp',{date:'2026-12-07',time:'09:05',note:'Installationen kräver numera en licensnyckel, det saknas i stegen.'}]]){const a=A.find(x=>x.title==t);if(a)a.review=r}
+
+// Ge några artiklar ett tidigare skapandedatum, så att "Nyligt skapat" och "Senast uppdaterat" skiljer sig.
+// Första versionen saknar sista raden, och den nuvarande versionen får en ändringsnotering.
+for(const [t,cr,crt,note] of [
+  ['Datorn låses inte upp efter bokning','2026-09-22','13:40','Lade till kontroll av klientversion'],
+  ['Låntagare ser inte sina lån på Mina sidor','2026-10-27','10:05','Lade till fallet med e-legitimation'],
+  ['Eskalering: när och hur','2026-08-30','09:20','Uppdaterade prioritetsnivåerna'],
+  ['Skapa nytt administratörskonto','2026-10-20','14:10','Lade till behörighetsnivåer'],
+  ['Ändra öppettider som visas på webbplatsen','2026-06-11','11:30','Nya namn på menyvalen'],
+  ['Svarsmallar till kunder','2026-09-05','15:00','Ny mall för planerat underhåll'],
+  ['Lägga till en ny dator i en grupp','2026-07-08','08:50','Förtydligade steg 3'],
+  ['Introduktion för nya kollegor','2026-08-18','10:15','Uppdaterade checklistan']]){
+  const a=A.find(x=>x.title==t);if(!a||a.versions.length!=1)continue;
+  const v=a.versions[0],parts=v.body.split('\n');
+  a.versions.unshift({...v,date:cr,time:crt,note:'Skapad',body:parts.length>1?parts.slice(0,-1).join('\n'):v.body,tags:[...v.tags],links:clone(v.links),files:v.files.map(f=>({...f}))});
+  v.note=note;a.versions.forEach((x,i)=>x.n=i+1);
+}

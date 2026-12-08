@@ -25,6 +25,18 @@ header.top{border-bottom:1px solid var(--line);background:var(--bg)}
 .tile .meta{opacity:.92;font-size:15px;margin-top:8px;line-height:1.4}
 .tile .go{font-weight:600;font-size:15px;border-top:1px solid color-mix(in srgb,var(--on) 35%,transparent);padding-top:12px;margin-top:16px}
 .sec{padding:36px 0 56px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sh span{color:var(--mut);font-size:14px}
+.mini{display:grid;gap:4px;padding:13px 4px;color:inherit;text-decoration:none;border-radius:6px}
+.mini:hover .tt{text-decoration:underline}
+.mini .mt{display:flex;align-items:center;gap:10px;min-width:0}
+.mini .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .when{flex:none;color:var(--mut);font-size:14px;white-space:nowrap}
+.mini .rvtag{flex:none}
+.mini .pb{flex:none}
+.mini .mm{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .mm i{font-style:normal;color:var(--ink)}
 .band{background:linear-gradient(180deg,var(--p),color-mix(in srgb,var(--p) 90%,#000));color:var(--on);padding:44px 0 18px;text-shadow:var(--ts);border-bottom:1px solid color-mix(in srgb,var(--p) 82%,#000)}
 .band h1{color:var(--on);margin-bottom:6px}
 .band p{margin:0 0 20px;opacity:.9}

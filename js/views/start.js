@@ -1,6 +1,6 @@
 // Startsidan med rutor och den gemensamma sökningen.
 import {A, P} from '../data.js';
-import {$, byDate, eff, esc, hint, icon, match, rel, resRow, setP} from '../util.js';
+import {$, byCreated, byDate, created, eff, esc, hint, icon, match, miniRow, pd, rel, resRow, setP, today} from '../util.js';
 
 export let gq='',gp='';
 export function start(from){
@@ -13,8 +13,11 @@ export function start(from){
   const draw=()=>{
     const q=eff(gq);$('#gh').textContent=hint(gq);
     if(!q){
-      const rec=[...A].sort(byDate).slice(0,5);
-      $('#gres').innerHTML=`<div class="tiles">${tiles}</div><section class="sec"><h2>Senast uppdaterat</h2><ul class="list">${rec.map(a=>resRow(a,'',true)).join('')}</ul></section>`;
+      const week=d=>(pd(today())-pd(d))/864e5<7;
+      const upd=[...A].sort(byDate),nyss=[...A].sort(byCreated);
+      const n1=upd.filter(a=>week(a.date)).length,n2=nyss.filter(a=>week(created(a).date)).length;
+      const box=(h,n,l,mode)=>`<section class="sec"><div class="sh"><h2>${h}</h2><span>${n} senaste veckan</span></div><ul class="list">${l.slice(0,5).map(a=>miniRow(a,mode)).join('')}</ul></section>`;
+      $('#gres').innerHTML=`<div class="tiles">${tiles}</div><div class="duo">${box('Senast uppdaterat',n1,upd,'upd')}${box('Nyligt skapat',n2,nyss,'new')}</div>`;
     }else{
       const r=A.filter(a=>match(a,q)).sort(byDate);
       const cnt=k=>r.filter(a=>a.p==k).length;
