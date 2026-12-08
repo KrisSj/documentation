@@ -1,6 +1,15 @@
 /* Layout: sidhuvud, logga, färgband, rutor, produktsida, artikelsida */
 header.top{border-bottom:1px solid var(--line);background:var(--bg)}
 .hbar{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.hr{display:flex;align-items:center;gap:inherit;margin-left:auto}
+.tsw{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;cursor:pointer;border-radius:999px;color:var(--mut)}
+.tsw .tk{position:relative;display:flex;align-items:center;justify-content:space-between;width:58px;height:30px;padding:0 7px;border-radius:999px;background:var(--soft);border:1px solid var(--line);box-sizing:border-box}
+.tsw svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tsw .mo{fill:currentColor;stroke:none}
+.tsw .kn{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .2s}
+.tsw[aria-checked=true] .kn{transform:translateX(28px)}
+.tsw:hover .tk{border-color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.tsw .kn{transition:none}}
 .logo{display:flex;align-items:flex-end;line-height:1.5;gap:10px;text-decoration:none;font-weight:700;font-size:18px}
 .logo svg{width:32px;height:34px;overflow:visible}
 .bk{transform-box:fill-box;transform-origin:50% 100%}

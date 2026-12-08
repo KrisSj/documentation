@@ -26,6 +26,7 @@ js/
   editor.js           redigera och skapa artiklar
   duck.js             påskägget (sök på "anka")
   palette.js          snabbsök: Ctrl+K, ⌘K eller / öppnar sökrutan var man än är
+  theme.js            ljust/mörkt läge: switchen i sidhuvudet, valet sparas (vanligt skript i <head>)
   views/
     start.js          startsidan och den gemensamma sökningen
     product.js        produktsida med sök och taggfilter

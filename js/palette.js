@@ -17,6 +17,7 @@ const go=h=>()=>{location.hash=h};
 function commands(){
   const c=[{label:'Startsidan',hint:'Gå till',run:go('start')},
     ...Object.keys(P).map(k=>({label:P[k].name,hint:'Gå till',dot:k,run:go(k)}))];
+  c.push({label:document.documentElement.dataset.theme=='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches)?'Ljust läge':'Mörkt läge',hint:'Byt tema',run:()=>window.toggleTheme()});
   if(user)c.push({label:'Att se över',hint:'Gå till',run:go('oversyn')});
   for(const k of Object.keys(P))c.push({label:`Ny artikel i ${P[k].name}`,hint:'Skapa',dot:k,run:()=>needLogin(()=>editor(null,k))});
   return c;
