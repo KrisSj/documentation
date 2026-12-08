@@ -643,7 +643,14 @@ function editor(a,k){
   <div class="acts"><button class="btn" id="ex">Avbryt</button><button class="btn pri" id="es">Spara</button></div>`;
   ov.classList.add('open');$('#et').focus();
   const arts=A.filter(x=>!a||x.id!=a.id).sort((x,y)=>(x.p+x.title).localeCompare(y.p+y.title,'sv'));
-  const readLinks=()=>{ls=[...document.querySelectorAll('.lrow')].map(r=>{const type=r.querySelector('.lt').value;return type=='art'?{type,ref:+r.querySelector('.lu').value||null}:{type,label:r.querySelector('.lb').value.trim(),url:r.querySelector('.lu').value.trim()}})};
+  const readLinks=()=>{ls=[...document.querySelectorAll('.lrow')].map((r,i)=>{
+    const type=r.querySelector('.lt').value,u=r.querySelector('.lu'),old=ls[i]||{};
+    const isSel=u&&u.tagName=='SELECT';
+    const label=r.querySelector('.lb')?r.querySelector('.lb').value.trim():(old.label||'');
+    const url=u&&!isSel?u.value.trim():(old.url||'');
+    const ref=isSel?(+u.value||null):(old.ref||null);
+    return type=='art'?{type,ref,label,url}:{type,label,url,ref};
+  })};
   const drawLinks=()=>{
     $('#ll').innerHTML=ls.map((l,i)=>`<div class="lrow" data-i="${i}"><select class="lt" aria-label="Typ av länk">${Object.entries(LT).map(([t,x])=>`<option value="${t}"${l.type==t?' selected':''}>${x.n}</option>`).join('')}</select>
       ${l.type=='art'?`<select class="lu" aria-label="Artikel" style="grid-column:span 2"><option value="">Välj artikel…</option>${arts.map(x=>`<option value="${x.id}"${l.ref==x.id?' selected':''}>${P[x.p].name}: ${esc(x.title)}</option>`).join('')}</select>`
