@@ -37,6 +37,7 @@ js/
     review.js         sidan "Att se över"
     suggest.js        "Föreslå artikel" för besökare och sidan Förslag (#forslag) för inloggade
 designs/              tre fristående designförslag (A, B, C) att jämföra med
+ideer/                sparade idéer som inte är byggda än (ideer/support: fyra sätt att visa Support)
 ```
 
 CSS-filerna laddas i ordningen ovan i `index.html`. Ordningen spelar roll när två regler är lika specifika.
