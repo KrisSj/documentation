@@ -7,6 +7,10 @@ export const P={
   quria:{name:'Quria',c:'var(--quria)',cd:'var(--quria-d)',on:'#fff',d:'Kunskapsbas för supporten av Quria.'}
 };
 export const TYPER=['Felsökning','Rutin','FAQ','Känt fel','Kontakt','Kund'];
+// Taggar är inte skiftlägeskänsliga: de sparas med stor första bokstav och resten små ("felsökning" blir "Felsökning").
+// Typerna ovan behåller sin egen stavning, så "faq" blir "FAQ". Dubbletter som bara skiljer sig i versaler slås ihop.
+export const normTag=t=>{t=t.trim().replace(/\s+/g,' ');if(!t)return '';const k=TYPER.find(x=>x.toLocaleLowerCase('sv')==t.toLocaleLowerCase('sv'));return k||t[0].toLocaleUpperCase('sv')+t.slice(1).toLocaleLowerCase('sv')};
+export const normTags=l=>[...new Set(l.map(normTag).filter(Boolean))];
 export const SV=(p,o)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${o||''}>${p}</svg>`;
 export const LT={
   dev:{n:'Utvecklingsärende',c:'#7a4fd0',ph:'t.ex. DEV-1423',i:SV('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>')},
@@ -22,6 +26,7 @@ export const A=[];
 export const clone=x=>JSON.parse(JSON.stringify(x));
 export function snap(a,note){a.versions.push({n:a.versions.length+1,date:a.date,time:a.time,note,title:a.title,tags:[...a.tags],body:a.body,links:clone(a.links),files:a.files.map(f=>({...f}))})}
 export function add(p,title,tags,date,body,o={}){
+  tags=normTags(tags);
   const a={id:nid++,p,title,tags,date,time:o.time||'10:00',body,comments:o.c||[],links:o.l||[],files:o.f||[],versions:[],review:o.r||null};
   for(const h of o.h||[])a.versions.push({n:a.versions.length+1,date:h.date,time:h.time,note:h.note,title:h.title||title,tags:h.tags||[...tags],body:h.body,links:clone(h.links||[]),files:(h.files||[]).map(f=>({...f}))});
   snap(a,o.note||'Skapad');A.push(a);return a;

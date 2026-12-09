@@ -1,5 +1,5 @@
 // Redigera och skapa artiklar: rubrik, taggar, text, länkar och bilagor.
-import {A, FI, LT, P, add, clone, snap} from './data.js';
+import {A, FI, LT, P, add, clone, normTags, snap} from './data.js';
 import {$, esc, kb, now, today} from './util.js';
 import {closeD, dlg, showD, toast} from './ui.js';
 import {render} from './main.js';
@@ -61,7 +61,7 @@ export function editor(a,k,pre={}){
     const t=$('#et').value.trim();if(!t){$('#et').focus();return}
     readLinks();
     const links=ls.filter(l=>l.type=='art'?l.ref:(l.label||l.url));
-    const tg=[...new Set($('#eg').value.split(',').map(x=>x.trim()).filter(Boolean))];
+    const tg=normTags($('#eg').value.split(','));
     const note=$('#en').value.trim();
     const clearRv=a&&a.review&&$('#rc')&&$('#rc').checked;
     const body=$('#eb').value.replace(/\s+$/,'');
