@@ -53,13 +53,14 @@
 /* Knapparna Ny artikel och Föreslå artikel på produktsidan: produktens färg och samma kontur som rutorna på startsidan. */
 .btn.ptc{background:var(--p);color:var(--on);border:1px solid light-dark(#14161a,color-mix(in srgb,var(--p) 82%,#000))}
 .btn.ptc:hover{filter:brightness(1.06)}
-/* Tumme upp/ner på artiklarna. Vald knapp får produktens färg och samma kontur som rutorna. */
-.votes{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
-.votes h2{font-size:20px;margin:0 0 12px}
-.vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.vbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-weight:600;transition:background-color .15s,border-color .15s}
+/* Tumme upp/ner, längst ner i artikelns högerkolumn. Vald knapp får produktens färg och samma kontur som rutorna. */
+.box .votes{border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
+.box .votes h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.vrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-weight:600;transition:background-color .15s,border-color .15s}
+.vbtn svg{flex:none}
 .vbtn:hover{border-color:var(--mut)}
-.vbtn .vn{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:600;min-width:1ch}
+.vbtn .vn{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:600}
 .vbtn[aria-pressed=true]{background:var(--p);color:var(--on);border:1.5px solid light-dark(#14161a,color-mix(in srgb,var(--p) 82%,#000))}
 .vbtn[aria-pressed=true] .vn{color:inherit;opacity:.85}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}

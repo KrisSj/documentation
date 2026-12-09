@@ -47,7 +47,6 @@ export function article(a,keep){
     <div class="body">${md(a.body,a.files)}</div>
     ${a.links.length?`<section class="sub"><h2>Relaterat</h2><ul class="links">${a.links.map(linkHtml).join('')}</ul></section>`:''}
     ${a.files.length?`<section class="sub"><h2>Bilagor (${a.files.length})</h2>${filesHtml(a.files)}</section>`:''}
-    ${voteHtml(a)}
     ${simHtml(a)}
     <section class="cm"><h2>Kommentarer (${a.comments.length})</h2>
       ${a.comments.map(c=>`<div class="c"><div class="av" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></div><div><div class="who">Kommentar<span>${rel(c.date)}</span></div><p>${esc(c.t)}</p></div></div>`).join('')||'<p style="color:var(--mut)">Inga kommentarer än.</p>'}
@@ -58,6 +57,7 @@ export function article(a,keep){
     <div style="color:var(--mut);font-size:14px">${a.comments.length} kommentar${a.comments.length==1?'':'er'} · ${a.files.length} bilag${a.files.length==1?'a':'or'} · ${a.links.length} länk${a.links.length==1?'':'ar'}</div>
     <button class="btn" id="rvm">${a.review?'Ändra markering':'Markera för översyn'}</button>
     ${user?`<div class="ver"><b>Version ${v.n}</b> · ändrad ${rel(v.date)} ${esc(v.time)}</div><a class="btn" href="#historik-${a.id}" style="text-align:center;text-decoration:none">Versionshistorik</a>`:''}
+    ${voteHtml(a)}
     </aside></div>`;
   document.querySelectorAll('.tl').forEach(l=>l.onclick=e=>{e.preventDefault();Object.assign(st,{q:'',tags:[l.dataset.t],sort:'date'});history.pushState(null,'','#'+a.p);render(true)});
   document.querySelectorAll('.th').forEach(b=>b.onclick=()=>{const f=a.files.find(x=>x.id==b.dataset.f);if(!f)return;dlg.className='dlg wide';dlg.innerHTML=`<h2 style="overflow-wrap:anywhere">${esc(f.name)}</h2><img class="big" src="${esc(f.url)}" alt="${esc(f.name)}"><div class="acts"><button class="btn" id="bx">Stäng</button></div>`;showD();$('#bx').onclick=closeD});
